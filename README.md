@@ -1,4 +1,6 @@
-# boss-cli — Boss直聘自动化 CLI | 批量发消息 · 自动打招呼 · AI Agent 招聘工具
+# boss-cli — Boss直聘自动化 CLI 
+求职 | 招聘 | Agent 求职 | 求职
+批量发消息 | 自动打招呼 | AI Agent 招聘工具 |
 
 [![npm version](https://img.shields.io/npm/v/@joohw/boss-cli)](https://www.npmjs.com/package/@joohw/boss-cli)
 [![npm downloads](https://img.shields.io/npm/dm/@joohw/boss-cli)](https://www.npmjs.com/package/@joohw/boss-cli)
