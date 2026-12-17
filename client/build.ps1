@@ -17,6 +17,13 @@ if (Test-Path $out) { Remove-Item -LiteralPath $out -Recurse -Force }
 New-Item -ItemType Directory $out | Out-Null
 tar.exe -xf $zip -C $out
 if ($LASTEXITCODE) { throw 'Chrome extraction failed' }
+$locales = Join-Path $out 'chrome-win64\locales'
+if (!(Test-Path -LiteralPath (Join-Path $locales 'zh-CN.pak') -PathType Leaf)) {
+    throw "Chrome locale zh-CN.pak is missing at $locales"
+}
+Get-ChildItem -LiteralPath $locales -File -Filter '*.pak' |
+    Where-Object { $_.Name -notmatch '^zh-CN(_(FEMININE|MASCULINE|NEUTER))?\.pak$' } |
+    Remove-Item -Force
 Copy-Item extension $out -Recurse
 Copy-Item LICENSE,client/update.mjs,client/README.md $out
 New-Item -ItemType Directory "$out\bin","$out\cli","$out\browser" | Out-Null

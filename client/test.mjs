@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { promisify } from 'node:util';
-import { cp, readFile, mkdtemp, rm } from 'node:fs/promises';
+import { cp, readdir, readFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 
 import path from 'node:path';
@@ -28,6 +28,9 @@ assert.ok((await salaryFixture('https://example.org/', encoded)).includes(encode
 assert.ok((await salaryFixture('https://www.zhipin.com/', '\ue031图标')).includes('\ue031图标'));
 
 const root = path.resolve('.client-build/BossCLI');
+const locales = await readdir(path.join(root, 'chrome-win64/locales'));
+assert.ok(locales.includes('zh-CN.pak'));
+for (const file of locales) assert.match(file, /^zh-CN(_(FEMININE|MASCULINE|NEUTER))?\.pak$/);
 const home = 'https://boss-cli.com/skill';
 assert.ok((await readFile('client/BossCLI.cs', 'utf8')).includes('string home = "' + home + '"'));
 const profile = await mkdtemp(path.join(tmpdir(), 'boss-cli-test-'));
@@ -55,7 +58,7 @@ const url = 'http://127.0.0.1:' + server.address().port;
 
 async function launch(args) {
   const processHandle = spawn(path.join(root, 'chrome-win64/chrome.exe'), [
-    '--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-infobars', '--disable-features=NtpFooter',
+    '--headless=new', '--lang=zh-CN', '--no-first-run', '--no-default-browser-check', '--disable-infobars', '--disable-features=NtpFooter',
     '--silent-debugger-extension-api', '--remote-debugging-port=0', '--user-data-dir=' + profile, ...args,
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
   const timer = setTimeout(() => processHandle.kill(), 30000);

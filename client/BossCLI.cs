@@ -62,7 +62,7 @@ internal static class BossCLI
             string entry = Path.Combine(root, "bin", "boss.exe");
             if (!File.Exists(entry)) throw new FileNotFoundException("缺少命令行工具 " + entry);
             var start = new ProcessStartInfo(chrome,
-                "--no-first-run --no-default-browser-check --disable-infobars --disable-features=NtpFooter --silent-debugger-extension-api --disable-background-mode --boss-cli-client " +
+                "--lang=zh-CN --no-first-run --no-default-browser-check --disable-infobars --disable-features=NtpFooter --silent-debugger-extension-api --disable-background-mode --boss-cli-client " +
                 "--remote-debugging-address=127.0.0.1 --remote-debugging-port=" + port +
                 " --user-data-dir=\"" + profile + "\" --load-extension=\"" + extension +
                 "\" " + home);

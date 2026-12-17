@@ -207,6 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   chrome = spawn(chromePath, [
     '--headless=new',
+    '--lang=zh-CN',
     '--no-first-run',
     '--no-default-browser-check',
     '--disable-infobars',

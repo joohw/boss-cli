@@ -31,6 +31,8 @@ SetCompressor /SOLID lzma
 
 Section "Boss CLI"
   SetOutPath "$INSTDIR"
+  ; Remove language packs left by earlier versions before replacing the runtime.
+  Delete "$INSTDIR\chrome-win64\locales\*.pak"
   File /r "..\.client-build\BossCLI\*"
   !insertmacro UpdatePath install
   WriteUninstaller "$INSTDIR\Uninstall.exe"
