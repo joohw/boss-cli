@@ -171,9 +171,12 @@ export async function captureCResumeIframeToFile(
       return false;
     }
 
-    await iframe.evaluate(`((el) => {
-      el.scrollIntoView({ block: "start", inline: "nearest" });
-    })`);
+    await iframe.frame.evaluate(`(() => {
+      const iframe = document.querySelector(${JSON.stringify(C_RESUME_IFRAME_SELECTOR)});
+      if (!(iframe instanceof HTMLElement)) return false;
+      iframe.scrollIntoView({ block: "start", inline: "nearest" });
+      return true;
+    })()`);
 
     const box = await iframe.boundingBox();
     if (!box) {

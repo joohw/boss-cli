@@ -11,8 +11,12 @@ export async function clickBossSidebarMenuToPath(
   menuLabel: string,
   targetPath: string,
 ): Promise<void> {
+  const labelLiteral = JSON.stringify(menuLabel);
+  const pathLiteral = JSON.stringify(targetPath);
   const clicked = (await page.evaluate(
-    `(({ label, path }) => {
+    `(() => {
+      const label = ${labelLiteral};
+      const path = ${pathLiteral};
       const norm = (v) => (v ?? "").replace(/\\s+/g, "");
       const links = Array.from(document.querySelectorAll(".menu-list a"));
       const target = links.find((a) => {
@@ -29,8 +33,7 @@ export async function clickBossSidebarMenuToPath(
       target.scrollIntoView({ block: "center", inline: "nearest" });
       target.click();
       return true;
-    })`,
-    { label: menuLabel, path: targetPath },
+    })()`,
   )) as boolean;
 
   if (!clicked) {
@@ -40,15 +43,14 @@ export async function clickBossSidebarMenuToPath(
   await sleepRandom(SIDEBAR_NAV_AFTER_CLICK_MS.min, SIDEBAR_NAV_AFTER_CLICK_MS.max);
 
   await page.waitForFunction(
-    `((path) => {
+    `(() => {
       try {
         const p = window.location.pathname.replace(/\\/+$/, "") || "/";
-        return p === path;
+        return p === ${pathLiteral};
       } catch {
         return false;
       }
-    })`,
+    })()`,
     { timeout: SIDEBAR_NAV_WAIT_MS },
-    targetPath,
   );
 }
