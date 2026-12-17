@@ -383,14 +383,16 @@ async function updateCandidateRemark(page: Page, remarkText: string): Promise<st
   await page.type(textareaSel, nextRemark, { delay: 24 });
   await sleepRandom(200, 360);
 
+  const textareaSelLiteral = JSON.stringify(textareaSel);
+  const expectedRemarkLiteral = JSON.stringify(nextRemark);
   const filledOk = (await page.evaluate(
-    `((selector, expected) => {
+    `(() => {
+      const selector = ${textareaSelLiteral};
+      const expected = ${expectedRemarkLiteral};
       const el = document.querySelector(selector);
       if (!(el instanceof HTMLTextAreaElement)) return false;
       return (el.value ?? "").trim() === expected;
-    })`,
-    textareaSel,
-    nextRemark,
+    })()`,
   )) as boolean;
   if (!filledOk) {
     throw new Error('备注输入未生效，请重试。');

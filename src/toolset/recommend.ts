@@ -110,8 +110,10 @@ async function waitForRecommendJobDropdownReady(frame: Frame): Promise<void> {
 }
 
 async function waitForRecommendJobSearchResults(frame: Frame, keyword: string): Promise<void> {
+  const kwLiteral = JSON.stringify(keyword);
   await frame.waitForFunction(
-    `((kw) => {
+    `(() => {
+      const kw = ${kwLiteral};
       const norm = (v) => (v ?? "").replace(/\\s+/g, "").trim().toLowerCase();
       const rows = Array.from(document.querySelectorAll(".job-selecter-options .job-list .job-item"));
       if (rows.length === 0) return false;
@@ -120,21 +122,21 @@ async function waitForRecommendJobSearchResults(frame: Frame, keyword: string): 
         const label = norm(el.querySelector(".label")?.textContent || el.textContent || "");
         return label.includes(norm(kw));
       });
-    })`,
+    })()`,
     { timeout: 10_000 },
-    keyword,
   );
 }
 
 async function waitForRecommendJobSelected(frame: Frame, expectedLabel: string): Promise<void> {
+  const labelLiteral = JSON.stringify(expectedLabel);
   await frame.waitForFunction(
-    `((label) => {
+    `(() => {
+      const label = ${labelLiteral};
       const norm = (v) => (v ?? "").replace(/\\s+/g, " ").trim();
       const current = norm(document.querySelector(".job-selecter-wrap .ui-dropmenu-label")?.textContent);
       return !!current && current === label;
-    })`,
+    })()`,
     { timeout: 10_000 },
-    expectedLabel,
   );
   await ensureRecommendFrameReady(frame);
 }
