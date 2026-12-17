@@ -16,6 +16,7 @@ jobs:
         with:
           node-version: 24
       - run: node --test client/update.test.mjs
+      - run: node --test client/extension.test.mjs
       - run: node client/update.mjs pack extension-bundle.json
         env:
           EXTENSION_SIGNING_KEY: ${{ secrets.EXTENSION_SIGNING_KEY }}
