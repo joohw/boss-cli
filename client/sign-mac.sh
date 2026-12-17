@@ -1,6 +1,7 @@
 # Sourced by build-mac.sh for explicit release builds only.
 prepare_signing() {
-  local name password identity previous_mask
+  local name password identity previous_mask entry
+  local keychains=("$work/signing.keychain-db")
   for name in CSC_LINK CSC_KEY_PASSWORD APPLE_API_KEY_CONTENT APPLE_API_KEY_ID APPLE_API_ISSUER APPLE_TEAM_ID; do
     if [[ -z "${!name:-}" ]]; then
       echo "Missing macOS signing secret: $name" >&2
@@ -13,8 +14,14 @@ prepare_signing() {
   printf '%s\n' "$APPLE_API_KEY_CONTENT" > "$work/key.p8"
   unset CSC_LINK APPLE_API_KEY_CONTENT
   password=$(openssl rand -hex 32)
-  security create-keychain -p "$password" "$work/signing.keychain-db"
-  signing_keychain="$work/signing.keychain-db"
+  while IFS= read -r entry; do
+    keychains+=("$entry")
+  done < <(security list-keychains -d user | sed -E 's/^[[:space:]]*"//;s/"$//')
+  security create-keychain -p "$password" "${keychains[0]}"
+  signing_keychain="${keychains[0]}"
+  # codesign resolves the certificate chain through the user's search list.
+  # delete-keychain removes this temporary entry during cleanup.
+  security list-keychains -d user -s "${keychains[@]}"
   security unlock-keychain -p "$password" "$signing_keychain"
   security import "$work/developer.p12" -k "$signing_keychain" -P "$CSC_KEY_PASSWORD" -T /usr/bin/codesign
   unset CSC_KEY_PASSWORD
@@ -25,7 +32,7 @@ prepare_signing() {
     echo "Expected one valid Developer ID Application certificate for team $APPLE_TEAM_ID" >&2
     return 1
   fi
-  sign_flags=(--force --timestamp --keychain "$signing_keychain" --sign "$identity")
+  sign_flags=(--force --timestamp --verbose --sign "$identity")
   umask "$previous_mask"
 }
 
