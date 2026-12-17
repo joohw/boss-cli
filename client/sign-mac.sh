@@ -29,6 +29,28 @@ prepare_signing() {
   umask "$previous_mask"
 }
 
+sign_browser() {
+  local browser="$1" framework contents helper
+  framework="$browser/Contents/Frameworks/Google Chrome for Testing Framework.framework"
+  contents="$framework/Versions/$version"
+  local flags=("${sign_flags[@]}" --options runtime)
+  # The pinned Chrome for Testing builds contain unsigned binaries. Sign inside out.
+  codesign --verify --strict "$contents/Libraries/WidevineCdm/_platform_specific/mac_$arch/libwidevinecdm.dylib"
+  for helper in "$contents"/Libraries/*.dylib "$contents"/Helpers/{app_mode_loader,chrome_crashpad_handler,web_app_shortcut_copier}; do
+    codesign "${flags[@]}" "$helper"
+  done
+  for helper in "$contents"/Helpers/*.app; do
+    case "$helper" in
+      *Renderer\).app|*GPU\).app)
+        codesign "${flags[@]}" --entitlements client/node-entitlements.plist "$helper" ;;
+      *) codesign "${flags[@]}" "$helper" ;;
+    esac
+  done
+  codesign "${flags[@]}" "$framework"
+  codesign "${flags[@]}" "$browser"
+  codesign --verify --deep --strict "$browser"
+}
+
 notarize_dmg() {
   local image=$1 status submission
   local auth=(--key "$work/key.p8" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER")

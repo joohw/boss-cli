@@ -1,6 +1,6 @@
 {
   "name": "@joohw/boss-cli",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Boss CLI 的本地 CDP 控制工具，向 Codex 提供可访问性树与节点操作",
   "keywords": [
     "boss-cli",

@@ -51,7 +51,7 @@ cp client/Info.plist "$app/Contents/"
 plutil -replace CFBundleShortVersionString -string "$(node -p "require('./package.json').version")" "$app/Contents/Info.plist"
 swiftc -O client/BossCLI.swift -o "$app/Contents/MacOS/BossCLI"
 if $release; then
-  codesign --verify --deep --strict "$res/Google Chrome for Testing.app"
+  sign_browser "$res/Google Chrome for Testing.app"
   codesign "${sign_flags[@]}" --options runtime --entitlements client/node-entitlements.plist "$app/Contents/MacOS/node"
   codesign "${sign_flags[@]}" --options runtime "$app"
 else
