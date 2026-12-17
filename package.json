@@ -1,28 +1,12 @@
 {
   "name": "@joohw/boss-cli",
   "version": "0.6.6",
-  "description": "Boss直聘自动化 CLI：批量发消息、自动打招呼、候选人管理、深度搜索。基于 Puppeteer/CDP 驱动本机 Chrome，支持 AI Agent 编排",
+  "description": "Boss CLI 的本地 CDP 控制工具，向 Codex 提供可访问性树与节点操作",
   "keywords": [
-    "boss",
     "boss-cli",
-    "boss直聘",
-    "boss-zhipin",
-    "zhipin",
-    "bosszp",
-    "招聘自动化",
-    "hr-automation",
-    "recruitment-automation",
-    "puppeteer",
     "cdp",
-    "chrome-devtools-protocol",
-    "cli",
-    "agent",
-    "ai-agent",
-    "自动打招呼",
-    "批量发消息",
-    "候选人管理",
-    "hr-tools",
-    "boss-direct"
+    "accessibility",
+    "codex"
   ],
   "homepage": "https://boss-cli.com",
   "repository": {
@@ -33,33 +17,25 @@
     "url": "https://github.com/joohw/boss-cli/issues"
   },
   "type": "module",
-  "main": "dist/cli/index.js",
-  "types": "dist/cli/index.d.ts",
-  "bin": {
-    "boss": "dist/cli/index.js"
-  },
-  "files": [
-    "dist",
-    "skills",
-    "README.md",
-    "AGENTS.md",
-    "LICENSE"
-  ],
   "scripts": {
     "build": "tsc",
-    "check:boss-frontend": "npm run build && node --input-type=module -e \"import { assertBossFrontendBaseline } from './dist/common/boss_availability.js'; await assertBossFrontendBaseline(); console.log('Boss frontend baseline verified.')\"",
-    "dev": "npm run build && node dist/cli/index.js",
-    "test:baidu": "node --env-file=.env scripts/test-baidu-ocr.mjs",
-    "deploy": "npm --prefix landing run deploy"
-  },
-  "dependencies": {
-    "dotenv": "^17.4.2",
-    "puppeteer-core": "^24.29.1"
+    "dev": "pnpm run build && node dist/cli/index.js",
+    "deploy": "pnpm --dir landing run deploy",
+    "build:client": "pnpm run build && pwsh -NoProfile -File client/build.ps1",
+    "test:client": "pnpm run build && node client/test.mjs",
+    "test:extension": "node --test client/extension.test.mjs",
+    "build:mac": "pnpm run build && bash client/build-mac.sh"
   },
   "devDependencies": {
     "@types/node": "^24.10.0",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "devtools-protocol": "0.0.1581282"
   },
   "author": "Joo <1546635571@qq.com>",
-  "license": "GPL-3.0"
+  "license": "GPL-3.0",
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "private": true,
+  "packageManager": "pnpm@11.25.0"
 }

@@ -26,16 +26,16 @@ node skills/boss-frontend-analysis/scripts/capture_boss_frontend.mjs
 4. Inspect these repo files before recommending or changing code:
 
 - `src/common/boss_availability.ts`
-- `src/common/boss_page_guards.ts`
+- `extension/request-rules.js`
 - `docs/anti-detection.md`
-- `docs/browser-session.md`
+- `docs/client-session.md`
 
 5. Keep the policy strict:
 
 - Do not add fallback or bypass switches for availability checks.
 - If online entry pages reference unverified Boss JS, hold releases until the review passes. Normal CLI commands do not run the check.
 - Only update `boss_availability.ts` after raw scripts are archived and the risk strategy has been reviewed.
-- Run `npm run check:boss-frontend` to verify the release baseline against the live entry scripts and their actual remote bundle.
+- Compare the captured entry scripts and remote bundle with the prior baseline.
 - Puppeteer `page.evaluate` / `page.waitForFunction` additions must use string scripts, not callback functions.
 
 ## Analysis Checklist
@@ -46,7 +46,7 @@ node skills/boss-frontend-analysis/scripts/capture_boss_frontend.mjs
 - Security scripts: note `zhipin-security`, `browser-check`, Warlock, APM, MQTT, and reporting SDK version changes.
 - Risk detector: search for codes such as `99001`, `99002`, `99004`, `99005`, `srcdoc`, `MutationObserver`, `isTrusted`, `sendAction`, and security redirects.
 - Sign vendor anti-debug: search for `debugger`, `Function(`, `constructor`, `setInterval`, `console`, `devtools`, and obfuscated modules around those hits.
-- Guard coverage: verify request-blocking patterns in `boss_page_guards.ts` still cover risk scripts and security redirects.
+- Guard coverage: verify request-blocking patterns in `extension/request-rules.js` still cover risk scripts and security redirects.
 
 ## Output Guidance
 

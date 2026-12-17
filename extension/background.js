@@ -100,7 +100,7 @@ chrome.runtime.onInstalled.addListener(startOpenTabs);
 chrome.runtime.onStartup.addListener(startOpenTabs);
 
 chrome.webNavigation.onBeforeNavigate.addListener(({ tabId, frameId, url }) => {
-  if (frameId === 0 && !isGuardedPage(url)) reconcile(tabId, false);
+  if (frameId === 0) reconcile(tabId, isGuardedPage(url));
 });
 
 chrome.webNavigation.onCommitted.addListener(({ tabId, frameId, url }) => {

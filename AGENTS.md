@@ -1,5 +1,14 @@
 # 项目协作规则
 
+## 项目定位与职责
+
+- Boss CLI 是内置页面守卫的独立浏览器客户端。启动器负责打开带原生标签栏和地址栏的浏览器窗口、加载扩展和开启仅限本机的 CDP 接口，默认地址为 `127.0.0.1:53470`。
+- CLI 只连接已经启动的 Boss CLI。禁止探测、启动或接管系统浏览器。命令结束只断开 CDP 连接，保留用户窗口和登录状态。
+- 只提供通用浏览器操作 `snapshot`、`open`、`click`、`fill`、`press`、`scroll`。不要恢复招聘业务子命令、独立的 CLI 守卫或自动登录流程。
+- 所有操作复用当前标签页。多个页面时仅操作唯一可见的页面，无法确定目标时明确报错。禁止 CLI 自动新建页面或猜测目标。
+- 操作树来自浏览器可访问性树。节点引用必须跨命令可用且能识别过期节点，禁止按相似名称、序号或坐标猜测替代目标。操作后返回当前树，错误写入 stderr 并使用非零退出码。
+- Codex 通过 `skills/boss-cli/SKILL.md` 使用 CLI。业务步骤写在 Skill 中，登录、扫码和安全验证交由用户完成。首页仅提供「复制 Skill」，构建时从该文件生成复制内容。
+
 ## 基本原则
 
 - 禁止添加任何回退逻辑（fallback）。
@@ -22,9 +31,10 @@
 
 - 页面 URL、命令功能和当前位置要求记录在 `docs/boss-url-map.md`。
 - 修改导航、命令入口、当前位置校验或 help 文案前，先查阅并同步更新该文档。
+- 修改连接方式同步更新 `docs/client-session.md`。修改通用命令同步更新帮助、README 和首页复制的 Skill。
+- 安装包由 .github/workflows/installers.yml 构建，Windows 使用 `pnpm run build:client`，macOS 使用 `pnpm run build:mac`。下载菜单与 Release 文件名必须一致。运行 `pnpm run test:client` 验证同一窗口导航、节点操作、过期引用和客户端识别。使用独立测试配置，不关闭用户正在操作的窗口。
 
-## Puppeteer evaluate 约束（重要）
+## CDP 实现约束
 
-- 在工具代码中，避免使用 `page.evaluate(() => { ... })` / `page.waitForFunction(() => { ... })` 的函数写法。
-- 统一改为字符串脚本写法（如 `page.evaluate("(() => { ... })()")`），避免构建后注入辅助符号导致浏览器上下文报错 `__name is not defined`。
-- 出现 `__name is not defined` 时，优先检查最近新增的 evaluate / waitForFunction 回调并改成字符串脚本，不要加兜底掩盖问题。
+- CLI 使用 Node.js 原生 fetch 和 WebSocket 直接调用 CDP。协议类型仅用于开发期检查，不引入浏览器自动化框架或常驻代理。
+- 浏览器上下文代码统一使用字符串脚本，避免构建辅助符号导致 `__name is not defined`。用户输入通过 CDP 参数传递，不拼接到脚本中。

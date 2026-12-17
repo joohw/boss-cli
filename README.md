@@ -1,221 +1,54 @@
-# boss-cli — Boss直聘自动化 CLI 
-求职 | 招聘 | Agent 求职 | 求职
-批量发消息 | 自动打招呼 | AI Agent 招聘工具 |
+# Boss CLI
 
-[![npm version](https://img.shields.io/npm/v/@joohw/boss-cli)](https://www.npmjs.com/package/@joohw/boss-cli)
-[![npm downloads](https://img.shields.io/npm/dm/@joohw/boss-cli)](https://www.npmjs.com/package/@joohw/boss-cli)
-[![license](https://img.shields.io/github/license/joohw/boss-cli)](./LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/joohw/boss-cli)](https://github.com/joohw/boss-cli)
+> **本项目仅供学习交流。**
 
-官网主页：[boss-cli.com](https://boss-cli.com)
+适用于 Windows x64 和 macOS（Apple 芯片及 Intel）的独立客户端，内置 Chrome for Testing、页面守卫和供 Codex 调用的操作树工具。只通过本机 CDP 控制已启动的客户端。启动页和新标签页均打开 [Skill 页面](https://boss-cli.com/skill)，提供「复制 Skill」，操作和登录都在当前标签页进行。
 
-**boss-cli**（`@joohw/boss-cli`）是开源的 **Boss直聘自动化命令行工具**。基于 Puppeteer / CDP 协议驱动本机 Chrome，无需 Selenium，把 Boss直聘 B 端的核心 HR 操作搬进终端：**候选人列表**、**批量发消息**、**自动打招呼**、**在线简历预览**、**深度搜索**、**职位管理**。
+## 使用
 
-适合 HR 日常提效，也适合 Claude / GPT / Gemini 等 **AI Agent** 通过子进程调用，搭建全自动化招聘流水线。
+从[官网](https://boss-cli.com/#download)下载对应安装包，启动客户端后点击「复制 Skill」并交给 Codex。
 
-```bash
-npm install -g @joohw/boss-cli@latest
-boss login
-boss help
+- Windows x64 运行 EXE 即可安装客户端和 `boss` 命令，无需另装 Node.js 或 npm。安装后重新打开终端或 AI 助手。若曾安装旧版全局命令，用 `Get-Command boss -All` 检查首项是否为安装目录下的 `bin\boss.exe`。
+- macOS 打开 DMG，将 Boss CLI 拖至「应用程序」，从那里启动并授权安装 `boss` 命令。无需另装 Node.js 或 npm。重新打开终端或 AI 助手，用 `command -v boss` 确认入口为 `/usr/local/bin/boss`。
+
+```powershell
+boss snapshot
+boss open "https://www.zhipin.com/web/user/?ka=header-login"
 ```
 
-> 纯 CLI，不内置对话式 Agent。每条命令输出结构化纯文本，Agent 可直接解析并编排多步流程。
+扫码或验证由用户完成。操作树显示 URL、角色、名称、状态及节点引用。用实际引用替换下表中的 ref，省略方括号。
 
----
-
-## 为什么选择 boss-cli？
-
-| 场景 | 命令 |
+| 参数 | 操作 |
 | --- | --- |
-| Boss直聘批量发消息 | `boss send --text "..."` 配合脚本循环 |
-| Boss直聘自动打招呼 | `boss greet <姓名> [--job <岗位>]` |
-| Boss直聘候选人筛选 | `boss list` / `boss list --unread` |
-| Boss直聘脚本自动化 | 本机 Chrome + CDP，Cookie 本地存储 |
-| AI 招聘 Agent | 子进程调用，输出 Agent 友好 |
-| 数据隐私 | 不经过第三方服务器，数据在 `~/.boss-cli/` |
+| snapshot | 读取主文档操作树 |
+| open URL | 在原窗口导航到 HTTP(S) 网址 |
+| click ref | 点击当前可见节点 |
+| drag from to | 按住源节点拖到目标节点后释放，可用两个可见节点引用或两个视口坐标，如 drag "[100,80]" "[300,80]" |
+| fill ref text | 替换普通文本框内容 |
+| press Enter | 向焦点发送按键 |
+| scroll 600 | 在窗口中心向下滚动 600 像素，负数向上 |
 
----
+命令完成后输出当前操作树。异步页面可再次读取。引用过期或目标标签页不明确时停止，禁止自动重放有副作用的操作。旧版招聘业务子命令已移除。
 
-## 安装
+## 从源码构建
 
-**要求**：Node.js ≥ 20，本机已安装 Chrome / Chromium。
+开发环境使用 Node.js 22.15+ 和 pnpm 11.25.0。Windows x64 还需 PowerShell 7、.NET Framework 4.x、curl.exe、tar.exe 和可从 PATH 调用的 NSIS 3（makensis.exe）。
 
-```bash
-npm install -g @joohw/boss-cli@latest
-boss help
+```powershell
+pnpm install --frozen-lockfile
+pnpm run build:client
+pnpm run test:client
+pnpm run test:extension
 ```
 
-如果你觉得 boss-cli 好用，欢迎给本仓库一个 Star；使用中遇到问题请提交 Issue，新功能或改进也欢迎提交 PR。
+输出为 `.client-build/BossCLI-win-x64.exe`。`test:extension` 验证扩展的安全资产拦截、提前连接调试器和隐藏帧覆盖，需先完成 `build:client`。开发时运行 `pnpm run dev -- snapshot`。本地 CDP 默认仅监听 127.0.0.1:53470，未启用身份验证，不要转发端口。客户端隐藏扩展调试横幅，守卫仍会运行。
 
-> **macOS / Linux 权限问题**：系统 Node 默认全局前缀在 `/usr/local`，当前账户无写权限。建议先把全局前缀挪到用户目录（一次性配置）：
->
-> ```bash
-> mkdir -p ~/.npm-global
-> npm config set prefix ~/.npm-global
-> echo 'export PATH=~/.npm-global/bin:$PATH' >> ~/.zshrc   # bash 用 ~/.bash_profile
-> source ~/.zshrc
-> ```
->
-> 使用 `fnm` / `nvm` / `volta` 的用户可跳过此步。Windows 用户无需此步。
+macOS 在安装 Xcode 命令行工具后执行 `pnpm install --frozen-lockfile` 和 `pnpm run build:mac`，生成与本机架构匹配的 DMG。
 
----
+## GitHub Actions
 
-## 命令一览
+在 Actions 的 **Build installers** 中选分支手动运行，可下载三个构建产物。推送新的 `v*` 标签时，三个构建全部成功后才创建 GitHub Release 并附加 SHA256SUMS。安装包同步分发到 Cloudflare R2，官网使用 downloads.boss-cli.com。首次发布前，请检查三个安装包和平台签名。Windows 未做发行商签名。macOS 标签发布要求 Developer ID 签名和 Apple 公证。
 
-| 命令 | 说明 |
-| --- | --- |
-| `boss login` | 打开 Boss直聘登录页（扫码/验证后手动完成） |
-| `boss update` | 通过 npm 安装最新版 boss-cli |
-| `boss list [--unread]` | 读取聊天列表；`--unread` 仅未读 |
-| `boss chat <姓名> [--strict]` | 打开指定候选人会话 |
-| `boss chat [姓名] --index <序号> [--unread] [--strict]` | 按 `boss list` 输出序号打开会话；同名候选人建议用序号 |
-| `boss send [--text <内容>]` | 向当前会话发送消息 |
-| `boss action <操作>` | 索要简历 / 不合适 / 备注 / 交换微信等 |
-| `boss recommend [岗位关键字]` | 读取推荐候选人列表 |
-| `boss search [关键词]` | 常规搜索牛人列表 |
-| `boss greet <姓名> [--job <岗位>]` | 在当前推荐/深度搜索页对候选人打招呼（不会自动跳转） |
-| `boss preview <姓名>` | 在线简历预览（每日次数有限） |
-| `boss deep-search [岗位关键字] [--core <要求>] [--bonus <加分项>] [--clear-core] [--clear-bonus] [--match]` | 深度搜索表单状态；`--core` / `--bonus` 可重复，并按传入列表同步分组；`--clear-*` 清空分组；默认不输出候选列表，`--match` 输出最新 20 条 |
-| `boss positions` | 读取职位列表 |
-| `boss jd <名称>` | 抓取职位 JD 缓存到本地 |
+页面守卫由独立的 `extension-vX.Y.Z` 标签发布。客户端启动后自动检查，验签通过的更新在下次启动时加载。详见 [发布与诊断](docs/releases.md)。
 
-完整用法：`boss help`
-
----
-
-## 快速上手
-
-```bash
-# 1. 登录
-boss login
-
-# 2. 查看未读候选人
-boss list --unread
-
-# 3. 打开会话并发送消息
-boss chat 张三
-boss send --text "您好，请问方便发一下简历吗？"
-
-# 同名或姓名定位失败时，按 list 序号打开；--unread 对应 list --unread 的序号
-boss chat --index 2 --unread
-boss chat 张三 --index 2 --unread --strict
-
-# 4. 先进入推荐页，再在当前页打招呼
-boss recommend 前端工程师
-boss greet 张三 --job 前端工程师
-
-# 5. 常规搜索牛人
-boss search "langgraph"
-
-# 6. 深度搜索：按传入列表同步分组条件，但不消耗匹配次数
-boss deep-search --core "AI产品经理" --core "做过 RAG 或 Agent 产品落地" --bonus "有 ToB 平台经验"
-
-# 只有明确添加 --match 才会点击「立即匹配」，会消耗今日匹配次数，并只输出最新 20 条
-boss deep-search --match
-```
-
----
-
-## 与 AI Agent 集成
-
-boss-cli 每条命令输出纯文本，适合 LLM 通过子进程编排：
-
-```
-1. boss list --unread     → 获取未读候选人
-2. boss chat <姓名>       → 打开会话
-   同名时用 boss chat [姓名] --index <序号> [--unread]
-3. boss action resume     → 索要简历
-4. boss send -t "..."     → 发送消息
-5. boss recommend         → 读取推荐列表
-6. boss search <关键词>   → 读取常规搜索列表
-7. boss greet <姓名>      → 批量打招呼
-```
-
-详见 [AGENTS.md](./AGENTS.md)。
-
----
-
-## 常见问题
-
-**boss-cli 是什么？**
-开源 Boss直聘自动化 CLI，用终端命令代替手动操作 Boss直聘网页，支持 AI Agent 编排。
-
-**和 Selenium / Playwright 有什么区别？**
-boss-cli 基于 CDP 连接本机 Chrome，复用已有登录态，针对 Boss直聘 B 端页面做了专用封装，开箱即用。
-
-**需要额外下载浏览器吗？**
-不需要。使用本机已安装的 Chrome / Chromium，通过 CDP 协议连接。
-
-**数据会上传到服务器吗？**
-不会。Cookie 和缓存仅存储在本地 `~/.boss-cli/`，CLI 不经过任何第三方服务器。
-
-**如何无头模式运行？**
-设置环境变量 `BOSS_BROWSER_HEADLESS=true`（默认 headful，便于扫码登录）。
-
-**如何自定义操作蒙层品牌？**
-设置环境变量 `BOSS_CLI_AGENT_BRAND=你的品牌名`。
-
----
-
-## 数据目录
-
-| 路径 | 内容 |
-| --- | --- |
-| `~/.boss-cli/.cache/` | Cookie、浏览器用户数据 |
-| `~/.boss-cli/jd/` | `boss jd` 缓存的岗位描述 |
-
----
-
-## 开发
-
-```bash
-npm run build   # 编译到 dist/
-npm run dev     # build + 交互模式
-```
-
----
-
-## 发布
-
-### npm 包
-
-仓库通过 GitHub Actions 自动发布 npm 包，工作流文件是 `.github/workflows/tag-publish.yml`。
-
-发布新版本时，本地只需要更新 `package.json` 版本号、提交代码、创建并推送 `v*` tag：
-
-```bash
-git tag -a v0.6.0 -m "v0.6.0"
-git push origin main
-git push origin v0.6.0
-```
-
-tag 推送后，workflow 会自动安装依赖、构建、检查 npm 版本、发布 `@joohw/boss-cli`、更新 `latest` dist-tag，并创建或更新 GitHub Release。npm 发布依赖仓库 Secret `NPM_TOKEN`，本地不需要手动执行 `npm publish`。
-
-### 官网前端
-
-`landing/` 使用 Next.js 静态导出，并由 Cloudflare Workers Static Assets 托管。推送到 `main` 后，Cloudflare Workers Builds 会自动构建并发布官网。
-
-Cloudflare Workers Builds 配置：
-
-- Worker：`boss-cli`
-- Root directory：`landing`
-- Build command：`npm run build`
-- Deploy command：`npx wrangler deploy`
-- Production branch：`main`
-
-静态资源目录与自定义域名由 `landing/wrangler.jsonc` 管理。生产域名为 `boss-cli.com`，部署不依赖 GitHub Actions 或仓库中的 Cloudflare API Secret。
-
----
-
-## 许可
-
-[GPL-3.0](./LICENSE)
-
----
-
-## 相关链接
-
-- 官网：[boss-cli.com](https://boss-cli.com)
-- npm：[@joohw/boss-cli](https://www.npmjs.com/package/@joohw/boss-cli)
-- GitHub：[joohw/boss-cli](https://github.com/joohw/boss-cli)
-- 问题反馈：[Issues](https://github.com/joohw/boss-cli/issues)
+详见 [客户端说明](client/README.md)、[会话设计](docs/client-session.md)、[页面与命令](docs/boss-url-map.md) 和 [Skill](skills/boss-cli/SKILL.md)。

@@ -1,12 +1,19 @@
 # Boss 反自动化检测：防御策略文档
 
+## 2026-12-17 当前扩展实现
+
+- 当前守卫由 `extension/` 中的 `background.js`、`request-rules.js` 和 `page-guard.js` 实现。下方关于 Puppeteer `evaluateOnNewDocument` 和 `src/common/boss_page_guards.ts` 的描述是旧版实现，当前仓库已不再使用。
+- 根据 geek/jobs 页面抓包补充了 `www.zhipin.com/zhipin-security/web/geek/` 资产规则。content script 增加 `match_origin_as_fallback`，覆盖 `about:blank`、`about:srcdoc` 和 `blob:` 等关联帧。
+- `background.js` 在顶层导航的 `webNavigation.onBeforeNavigate` 阶段连接调试器并启用请求拦截，避免等到 `onCommitted` 后首屏安全脚本和上报请求已发出的空档。
+- 登录、扫码和验证页继续允许正常导航。当前不阻断 Passport 31–38 下发的风险跳转；客户端防护不能阻止服务端判定，也不能替代用户验证。
+
 ## 2026-11-17 线上复核
 
 - [脚本快照与分析](research/boss-online-js/2026-11-17/analysis.md)：聊天壳 `v11778`、业务包 `v6477`、登录包 `v5333`。登录 vendor 改名为 `vendors.9a2efe85.js`，聊天和登录入口都引用 Warlock `2.2.15`。
 - `risk-detection.js` 仍包含 `99000`–`99005` 六类事件；登录 vendor 仍包含隐藏 `srcdoc` iframe、反调试和 Passport 跳转。新版登录 vendor 的 CM 安全检查改用 `/web/passport/cm/security.html`，聊天包仍有 `security-check.html`，页面守卫覆盖两者。ZP 新增代码 `38`，按配置或默认登录地址跳转，未增加登录入口拦截规则。
 - 聊天分包从页面同源加载 `/zhipin-security/web/boss/index.js`，该资源及其 WASM 路径已在现有 CDP 匹配范围内。脚本匹配只说明浏览器侧的覆盖范围，不能用来推断服务端判定或账号状态。
 - 本机 Chrome 安装守卫后，`history.back` 已被替换，`window.close` 和 `location.replace` 仍是原函数。已知 HTTP 风险路径的阻断主要依赖 CDP；脚本注入无法保证阻止关页或防封。
-- 发布前运行 `npm run check:boss-frontend`。它校验公开入口实际引用的脚本和聊天入口声明的 `remoteEntry.js`，任何不一致都会报错。普通命令不会自动发起这组请求，也不会因验收失败自动停用。
+- 本文记录旧版前端基线。当前客户端的发布构建见 .github/workflows/installers.yml。
 
 ## 2026-07-13 baseline review
 

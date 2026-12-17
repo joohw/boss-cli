@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
 
-export const alt = 'Boss直聘自动化工具：候选人管理与批量消息 | boss-cli'
+export { TITLE as alt } from '@/lib/site'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 export const dynamic = 'force-static'
@@ -25,11 +25,11 @@ export default function OpenGraphImage() {
           <span>-cli</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', fontSize: 68, fontWeight: 700, lineHeight: 1.15 }}>
-          <span>Boss直聘</span>
-          <span style={{ color: '#14b8a6' }}>自动化招聘工具</span>
+          <span>让 AI 帮你</span>
+          <span style={{ color: '#14b8a6' }}>操作 BOSS 直聘</span>
         </div>
         <div style={{ display: 'flex', marginTop: 40, color: '#94a3b8', fontSize: 28 }}>
-          候选人管理 · 批量消息 · AI Agent 集成
+          比较职位 · 整理会话 · 起草回复
         </div>
       </div>
     ),

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import Footer from '@/components/Footer'
-import Navbar from '@/components/Navbar'
+import ArchiveNotice from '@/components/ArchiveNotice'
 import StructuredData from '@/components/StructuredData'
 import { blogBySlug, BLOG_POSTS, buildBlogPostingJsonLd, getBlogPost } from '@/lib/blog'
 import { renderMarkdown } from '@/lib/markdown'
@@ -60,25 +59,24 @@ export default async function BlogPostPage({ params }: PageProps) {
   const jsonLd = buildBlogPostingJsonLd(slug)
 
   return (
-    <div className="bg-slate-950 min-h-screen">
+    <>
       <StructuredData data={jsonLd} />
-      <Navbar />
-      <main className="max-w-3xl mx-auto px-6 pt-28 pb-16">
+      <main className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-16">
         <Link href="/blog" className="text-sm text-slate-400 hover:text-white transition-colors">
           ← 返回博客
         </Link>
         <article className="mt-6">
-          <header className="mb-8 max-w-none">
-            <h1 className="text-3xl font-bold text-white mb-3">{post.title}</h1>
-            {post.date ? <time className="text-slate-500 text-sm">{post.date}</time> : null}
+          <header className="mb-9">
+            <h1 className="mb-4 text-3xl font-bold leading-snug text-balance sm:text-4xl">{post.title}</h1>
+            {post.date ? <time className="font-mono text-sm text-slate-400">{post.date}</time> : null}
             {post.description ? (
-              <p className="mt-4 text-base leading-relaxed text-slate-400">{post.description}</p>
+              <p className="my-6 text-lg leading-8 text-slate-300">{post.description}</p>
             ) : null}
+            <ArchiveNotice />
           </header>
           <div className="blog-prose" dangerouslySetInnerHTML={{ __html: html }} />
         </article>
       </main>
-      <Footer />
-    </div>
+    </>
   )
 }

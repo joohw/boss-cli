@@ -1,4 +1,4 @@
-// Reviewed browser-side rules from the 2026-11-17 Boss frontend snapshot.
+// Reviewed browser-side rules from the 2026-11-17 Boss and 2026-12-17 Geek frontend snapshots.
 const reports = [
   ['logapi.zhipin.com', '/dap/api/json'],
   ['logapi-dev.weizhipin.com', '/dap/api/json'],
@@ -10,6 +10,7 @@ const reports = [
 
 const securityAssets = [
   ['www.zhipin.com', '/zhipin-security/web/boss/'],
+  ['www.zhipin.com', '/zhipin-security/web/geek/'],
   ['img.bosszhipin.com', '/static/zhipin/geek/sdk/'],
 ];
 

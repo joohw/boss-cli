@@ -1,0 +1,105 @@
+name: Build installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installers-${{ github.ref_type }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            asset: BossCLI-win-x64.exe
+          - runner: macos-15
+            asset: BossCLI-mac-arm64.dmg
+          - runner: macos-15-intel
+            asset: BossCLI-mac-x64.dmg
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check installer tag
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          [[ "$GITHUB_REF_NAME" == "$expected" ]] || { echo "::error::Expected tag $expected"; exit 1; }
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: node --test client/update.test.mjs
+      - name: Build and test Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install nsis -y --no-progress
+          if ($LASTEXITCODE) { throw 'NSIS installation failed' }
+          $env:Path = "${env:ProgramFiles(x86)}\NSIS;$env:Path"
+          pnpm run build:client
+          if ($LASTEXITCODE) { throw 'Windows build failed' }
+          node client/test.mjs
+          if ($LASTEXITCODE) { throw 'Client tests failed' }
+          node --test client/extension.test.mjs
+      - name: Build and verify macOS disk image
+        if: runner.os == 'macOS' && github.ref_type == 'branch'
+        run: pnpm run build:mac
+      - name: Sign and notarize macOS release
+        if: runner.os == 'macOS' && github.ref_type == 'tag'
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_CONTENT: ${{ secrets.APPLE_API_KEY_CONTENT }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: pnpm run build:mac --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: .client-build/${{ matrix.asset }}
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - run: npm install -g wrangler@4.135.0
+      - name: Publish verified builds to Cloudflare R2
+        run: bash scripts/r2-publish.sh desktop
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Publish all three installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          cd installers
+          files=(BossCLI-win-x64.exe BossCLI-mac-arm64.dmg BossCLI-mac-x64.dmg)
+          sha256sum -c SHA256SUMS
+          gh release create "$TAG" "${files[@]}" SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --latest

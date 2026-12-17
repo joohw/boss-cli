@@ -1,6 +1,11 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Outfit Variable", "Microsoft YaHei", sans-serif;
+}
+
 html {
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
 }
 
@@ -15,8 +20,9 @@ a {
 
 .blog-prose {
   color: #cbd5e1;
-  font-size: 0.95rem;
-  line-height: 1.75;
+  font-size: 1rem;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
 }
 
 .blog-prose > * + * {
@@ -24,8 +30,8 @@ a {
 }
 
 .blog-prose h2 {
-  margin-top: 2rem;
-  font-size: 1.25rem;
+  margin-top: 2.5rem;
+  font-size: 1.4rem;
   font-weight: 600;
   color: #f8fafc;
 }
@@ -37,12 +43,12 @@ a {
   color: #f8fafc;
 }
 
-.blog-prose p {
-  color: #94a3b8;
+.blog-prose strong {
+  color: #f8fafc;
 }
 
 .blog-prose a {
-  color: #e2e8f0;
+  color: #5eead4;
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
@@ -54,7 +60,11 @@ a {
 .blog-prose ul,
 .blog-prose ol {
   padding-left: 1.25rem;
-  color: #94a3b8;
+  list-style: revert;
+}
+
+.blog-prose li::marker {
+  color: #2dd4bf;
 }
 
 .blog-prose li + li {
@@ -65,7 +75,7 @@ a {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.85em;
   border: 1px solid #334155;
-  background: #1e293b;
+  background: #0f172a;
   padding: 0.1em 0.35em;
   border-radius: 0.25rem;
   color: #e2e8f0;
@@ -74,7 +84,7 @@ a {
 .blog-prose pre {
   overflow-x: auto;
   border: 1px solid #334155;
-  background: #1e293b;
+  background: #0f172a;
   padding: 0.85rem 1rem;
   border-radius: 0.5rem;
 }
@@ -101,8 +111,4 @@ a {
 .blog-prose th {
   font-weight: 600;
   color: #f8fafc;
-}
-
-.blog-prose td {
-  color: #94a3b8;
 }

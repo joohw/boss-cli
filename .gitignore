@@ -5,3 +5,5 @@ dist/
 *.log
 .browser-profile/
 .boss-sessions/
+.client-build/
+.browser-build/

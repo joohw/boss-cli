@@ -1,48 +1,15 @@
-'use client'
-
-const features = [
-  {
-    title: '候选人列表管理',
-    description: '一键读取 Boss直聘全部聊天列表，支持筛选未读消息，快速掌握所有候选人动态。'
-  },
-  {
-    title: '智能会话操作',
-    description: '按姓名精准打开候选人会话，支持收简历、标记不合适、备注、同意交换微信等全流程操作。'
-  },
-  {
-    title: '批量消息发送',
-    description: '自动向当前会话发送文本消息，配合外层 Agent 实现批量招聘沟通，大幅降低重复劳动。'
-  },
-  {
-    title: '职位与简历管理',
-    description: '读取职位列表、抓取职位详情并缓存为 Markdown，轻松管理开放/待开放/已关闭职位。'
-  },
-  {
-    title: '深度搜索与推荐',
-    description: '触发深度搜索「立即匹配」，读取推荐候选人列表，对目标人才一键打招呼。'
-  },
-  {
-    title: 'AI Agent 集成',
-    description: '纯 CLI 设计，可由脚本或外层 Agent 通过子进程调用，轻松构建全自动化招聘工作流。'
-  }
-]
+const steps = [
+  ['安装客户端', 'Windows 用户运行安装程序并启动 Boss CLI。Mac 用户打开 DMG，将 Boss CLI 拖到「应用程序」，从那里启动并授权安装 boss 命令。安装完成后重新打开 AI 助手。'],
+  ['复制 Skill', <>在 <a href="/skill">Skill 页面</a>点击「复制 Skill」，粘贴到 AI 助手的对话中。需要登录时，请在客户端自行扫码或完成验证。</>],
+  ['描述你要做的事', '打开职位列表或会话，直接描述任务，或复制上方的示例。助手会读取当前标签页，在操作后重新检查页面。发送消息、修改数据或消耗配额前，Skill 要求先征得你的授权。'],
+] as const
 
 export default function Features() {
-  return (
-    <section id="features" className="py-24 px-6">
-      <div className="max-w-6xl mx-auto">
-        <h2 className="text-3xl font-bold text-white mb-2">核心功能</h2>
-        <p className="text-slate-400 mb-12">为 HR 和招聘团队精心打造，让招聘效率翻倍。</p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-slate-800 border border-slate-800 rounded-lg overflow-hidden">
-          {features.map((f, i) => (
-            <div key={i} className="bg-slate-950 p-6 hover:bg-slate-900 transition-colors">
-              <h3 className="text-white font-semibold mb-2">{f.title}</h3>
-              <p className="text-slate-400 text-sm leading-relaxed">{f.description}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
+  return <section id="start">
+    <h2>第一次使用 boss-cli</h2>
+    <p>准备好能执行本机命令的 AI 助手。Windows 和 Mac 均已内置运行环境。<a href="#download">选择系统并下载 ↑</a></p>
+    {steps.map(([title, body], i) => <article key={title}>
+      <span>0{i+1}</span><h3>{title}</h3><p>{body}</p>
+    </article>)}
+  </section>
 }

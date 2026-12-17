@@ -25,14 +25,10 @@ boss-cli 是专为 Boss直聘设计的开源命令行工具：
 
 ## 安装
 
-```bash
-npm install -g @joohw/boss-cli
-```
-
-首次使用需完成 Boss直聘登录（CLI 会引导浏览器登录流程）。
+从[下载菜单](/#download)选择 Windows 或 macOS 安装包。启动 Boss CLI，将 [Skill](/skill) 复制给能执行本机命令的 AI 助手，在客户端中完成登录。
 
 ## 下一步
 
 - 阅读 [批量发送候选人消息](/blog/batch-message-candidates-with-boss-cli)
 - 查看 [GitHub 文档](https://github.com/joohw/boss-cli#readme)
-- 首页 [功能介绍](/#features)
+- 首页 [功能介绍](/#start)

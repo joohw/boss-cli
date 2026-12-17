@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import Footer from '@/components/Footer'
-import Navbar from '@/components/Navbar'
+import ArchiveNotice from '@/components/ArchiveNotice'
 import StructuredData from '@/components/StructuredData'
 import { getAllBlogPosts } from '@/lib/blog'
 import { SITE_URL, SOCIAL_IMAGE } from '@/lib/site'
@@ -52,35 +51,35 @@ export default function BlogIndexPage() {
   }
 
   return (
-    <div className="bg-slate-950 min-h-screen">
+    <>
       <StructuredData data={jsonLd} />
-      <Navbar />
-      <main className="max-w-3xl mx-auto px-6 pt-28 pb-16">
-        <h1 className="text-3xl font-bold text-white mb-3">博客</h1>
-        <p className="text-slate-400 mb-10">Boss直聘招聘自动化教程、HR 效率技巧与产品实践。</p>
-
+      <main className="mx-auto max-w-5xl px-5 py-12 sm:px-12 sm:py-20">
+        <h1 className="mb-6 text-4xl font-bold tracking-tight sm:text-5xl">boss-cli 博客</h1>
+        <ArchiveNotice />
         {posts.length === 0 ? (
-          <p className="text-slate-500">暂无文章。</p>
+          <p className="mt-10 text-slate-400">暂无文章。</p>
         ) : (
-          <ul className="space-y-4">
+          <ul className="mt-10 divide-y divide-slate-800 border-y border-slate-800">
             {posts.map((post) => (
               <li key={post.slug}>
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="block rounded-lg border border-slate-800 p-5 transition-colors hover:border-slate-700"
+                  className="group grid grid-cols-[1fr_auto] gap-x-4 gap-y-3 py-8 sm:grid-cols-[8rem_1fr_auto] sm:py-10"
                 >
-                  {post.date ? <time className="text-xs text-slate-500">{post.date}</time> : null}
-                  <h2 className="mt-2 text-xl font-semibold text-white">{post.title}</h2>
-                  {post.description ? (
-                    <p className="mt-2 text-sm leading-relaxed text-slate-400">{post.description}</p>
-                  ) : null}
+                  {post.date && <time className="font-mono text-sm text-slate-400 sm:pt-1">{post.date}</time>}
+                  <div className="col-start-1 sm:col-start-2">
+                    <h2 className="text-xl font-semibold transition-colors group-hover:text-teal-300 sm:text-2xl">
+                      {post.title}
+                    </h2>
+                    {post.description && <p className="mt-3 leading-7 text-slate-400">{post.description}</p>}
+                  </div>
+                  <span aria-hidden="true" className="col-start-2 row-start-1 text-2xl leading-6 text-teal-400 motion-safe:transition-transform group-hover:translate-x-1 sm:col-start-3">→</span>
                 </Link>
               </li>
             ))}
           </ul>
         )}
       </main>
-      <Footer />
-    </div>
+    </>
   )
 }

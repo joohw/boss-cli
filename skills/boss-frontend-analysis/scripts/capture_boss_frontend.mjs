@@ -451,7 +451,7 @@ function buildAnalysis({ date, baselineDate, manifest, previousManifest }) {
     lines.push(
       '- Treat this frontend as unverified for release until the archived scripts are manually reviewed.',
       '- Update `src/common/boss_availability.ts` only after accepting the new script versions and hashes.',
-      '- Re-check `src/common/boss_page_guards.ts` request patterns against any new risk, security, or reporting script URLs.',
+      '- Re-check `extension/request-rules.js` request patterns against any new risk, security, or reporting script URLs.',
       '- Update `docs/anti-detection.md` with the new versions and risk findings.',
     );
   } else {

@@ -1,11 +1,10 @@
 import type { Metadata } from 'next'
-import { SITE_URL } from '@/lib/site'
+import { SITE_URL, TITLE as title, DESCRIPTION as description } from '@/lib/site'
+import '@fontsource-variable/outfit'
 import './globals.css'
 
 const siteUrl = SITE_URL
-const title = 'Boss直聘自动化工具：候选人管理与批量消息 | boss-cli'
-const description =
-  'boss-cli 是面向 HR 和招聘团队的开源 Boss直聘自动化工具，支持候选人管理、批量消息、简历筛选与 AI Agent 集成，减少重复操作，提升招聘效率。'
+import './home.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -15,20 +14,7 @@ export const metadata: Metadata = {
     template: '%s | boss-cli',
   },
   description,
-  keywords: [
-    'Boss直聘',
-    'Boss直聘自动化',
-    'HR工具',
-    '招聘自动化',
-    '候选人管理',
-    '简历筛选',
-    '批量发送消息',
-    'boss-cli',
-    '招聘命令行工具',
-    'AI招聘助手',
-    '开源招聘工具',
-    'HR效率工具',
-  ],
+  keywords: ['boss-cli', 'BOSS 直聘', 'AI 助手', '职位对比', '会话整理', '命令行工具'],
   authors: [{ name: 'Joo', url: 'https://github.com/joohw' }],
   creator: 'Joo',
   publisher: 'boss-cli',

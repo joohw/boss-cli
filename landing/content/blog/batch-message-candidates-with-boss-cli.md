@@ -8,8 +8,8 @@ date: 2026-05-22
 
 ## 前置条件
 
-1. 已安装 boss-cli：`npm install -g @joohw/boss-cli`
-2. 已完成 Boss直聘账号登录（CLI 登录流程）
+1. 从[下载菜单](/#download)安装 Boss CLI，打开后将 [Skill](/skill) 复制给能执行本机命令的 AI 助手。
+2. 在客户端完成 BOSS 直聘登录。
 3. 明确消息模板与目标候选人范围（避免误发）
 
 ## 工作流思路
