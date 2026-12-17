@@ -1,10 +1,17 @@
 import type { ProtocolMapping } from 'devtools-protocol/types/protocol-mapping.js';
 
 type Commands = ProtocolMapping.Commands;
+type Point = { x: number; y: number };
+type PointerAction =
+  | { phase: 'move'; target: Point }
+  | { phase: 'press' }
+  | { phase: 'scroll'; deltaY: number }
+  | { phase: 'drag'; origin: Point; target: Point; last: boolean };
 
 export class Client {
   private seq = 0;
   private sessionId?: string;
+  private pointerWorld?: string;
   private pending = new Map<number, (error?: string, result?: unknown) => void>();
   private loaded = new Set<string>();
   private events = new EventTarget();
@@ -12,6 +19,13 @@ export class Client {
   constructor(private socket: WebSocket) {
     socket.onmessage = ({ data }) => {
       const msg = JSON.parse(data);
+      if (msg.sessionId === this.sessionId && msg.method === 'Runtime.executionContextCreated') {
+        const context = msg.params.context;
+        // The manifest key fixes the extension ID. Only pointer.js runs in its isolated world.
+        if (context.origin === 'chrome-extension://ipfgogoeaoffdbapjlhljjbcfgcbmphn' && context.auxData?.type === 'isolated') {
+          this.pointerWorld = context.uniqueId;
+        }
+      }
       if (msg.method === 'Page.lifecycleEvent' && msg.params.name === 'DOMContentLoaded') {
         this.loaded.add(msg.params.loaderId);
         this.events.dispatchEvent(new Event(msg.params.loaderId));
@@ -21,6 +35,18 @@ export class Client {
     socket.onclose = () => {
       for (const finish of this.pending.values()) finish('连接已关闭');
     };
+  }
+
+  async showPointer(action: PointerAction) {
+    if (!this.pointerWorld) await this.send('Runtime.enable');
+    if (!this.pointerWorld) throw new Error('当前页面未加载 Boss CLI 指针扩展，请检查插件版本并刷新网页。');
+    const { exceptionDetails } = await this.send('Runtime.callFunctionOn', {
+      uniqueContextId: this.pointerWorld,
+      functionDeclaration: 'function(action) { return globalThis.showBossPointer(action); }',
+      awaitPromise: true,
+      arguments: [{ value: action }],
+    });
+    if (exceptionDetails) throw new Error('显示操作指针失败：' + (exceptionDetails.exception?.description ?? exceptionDetails.text));
   }
 
   send<K extends keyof Commands>(method: K, ...args: Commands[K]['paramsType']): Promise<Commands[K]['returnType']> {

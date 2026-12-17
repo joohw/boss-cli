@@ -11,7 +11,8 @@ const help = `Boss CLI · 本地 CDP 控制
   boss press <key>         按键，如 Enter、Tab、Escape
   boss scroll <pixels>     垂直滚动，向上用负数
 
-请先启动 Boss CLI 客户端。使用树中方括号内的引用，不含括号。`;
+请先启动 Boss CLI 客户端。使用树中方括号内的引用，不含括号。
+点击、拖拽和滚动会在普通网页上显示操作指针，手动鼠标不触发动效。`;
 
 async function main([command, ...args]: string[]) {
   if (!command || ['help', '--help', '-h'].includes(command)) {
@@ -49,8 +50,11 @@ async function main([command, ...args]: string[]) {
         break;
       case 'scroll':
         const { cssVisualViewport } = await browser.send('Page.getLayoutMetrics');
+        const point = { x: cssVisualViewport.clientWidth / 2, y: cssVisualViewport.clientHeight / 2 };
+        await browser.showPointer({phase: 'move', target: point});
+        await browser.showPointer({phase: 'scroll', deltaY: Number(arg)});
         await browser.send('Input.dispatchMouseEvent', {
-          type: 'mouseWheel', x: cssVisualViewport.clientWidth / 2, y: cssVisualViewport.clientHeight / 2,
+          type: 'mouseWheel', ...point,
           deltaX: 0, deltaY: Number(arg),
         });
         break;

@@ -136,7 +136,10 @@ try {
       assert.match(await runCli('fill', input, '新内容'), /新内容/);
       assert.doesNotMatch(await runCli('fill', input, ''), /新内容/);
       await runCli('press', 'Tab');
+      const pointers = 'document.querySelectorAll("html > div[inert][aria-hidden=true]").length';
+      assert.equal(await evaluate(pointers), run === '首次启动' ? 0 : 1);
       assert.match(await runCli('click', button), /完成/);
+      assert.equal(await evaluate(pointers), 1);
       const source = tree.match(/button \[(\w+)\] "起点"/)?.[1];
       const target = tree.match(/button \[(\w+)\] "终点"/)?.[1];
       assert.ok(source && target, tree);
@@ -151,6 +154,8 @@ try {
       assert.equal(await evaluate('window.moved'), true);
       await runCli('scroll', '600');
       assert.ok(await evaluate('window.scrollY > 0'));
+      await new Promise(resolve => setTimeout(resolve, 900));
+      assert.equal(await evaluate(pointers), 1);
       await runCli('open', url);
       await assert.rejects(runCli('fill', input, '不应写入'), /引用已过期/);
       assert.match(await runCli('snapshot'), /old/);

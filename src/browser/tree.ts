@@ -130,12 +130,20 @@ export async function drag(client: Client, from: string, to: string) {
   const [start, end] = await dragEndpoints(client, from, to);
   const dx = end.x - start.x, dy = end.y - start.y;
   if (!dx && !dy) throw new Error('拖拽起点和终点相同');
+  await client.showPointer({phase: 'move', target: start});
+  const [fromNow, toNow] = await dragEndpoints(client, from, to);
+  if (fromNow.x !== start.x || fromNow.y !== start.y || toNow.x !== end.x || toNow.y !== end.y) {
+    throw new Error('拖拽目标在指针移动期间发生变化，请重新执行 boss snapshot。');
+  }
   await client.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...start });
+  await client.showPointer({phase: 'press'});
   await client.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...start, button: 'left', buttons: 1, clickCount: 1 });
   let point = start;
   try {
     for (let i = 1; i <= 8; i++) {
-      point = { x: start.x + dx * i / 8, y: start.y + dy * i / 8 };
+      const next = { x: start.x + dx * i / 8, y: start.y + dy * i / 8 };
+      await client.showPointer({phase: 'drag', origin: start, target: next, last: i === 8});
+      point = next;
       await client.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point, button: 'left', buttons: 1 });
     }
   } finally {
@@ -149,6 +157,12 @@ export async function actOnNode(client: Client, ref: string, value?: string) {
     await client.send('Input.insertText', { text: value });
     return;
   }
+  await client.showPointer({phase: 'move', target: point});
+  const checked = await prepare(client, (await readTree(client)).refs, ref, 'click');
+  if (checked.x !== point.x || checked.y !== point.y) {
+    throw new Error('点击目标在指针移动期间发生变化，请重新执行 boss snapshot。');
+  }
+  await client.showPointer({phase: 'press'});
   for (const type of ['mousePressed', 'mouseReleased'] as const) {
     await client.send('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount: 1 });
   }

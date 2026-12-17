@@ -4,6 +4,8 @@ Boss CLI 在普通浏览器窗口打开 https://boss-cli.com/skill ，新标签�
 
 Windows 安装后、macOS 首次启动并授权安装命令后，重新打开终端执行 `boss help`。两个平台均使用内置运行环境，详见[会话设计](client-session.md)。
 
+官网 Skill 始终按完整路径调用命令。Windows PowerShell 使用 `& "$env:LOCALAPPDATA\Programs\BossCLI\bin\boss.exe" help`，macOS 使用 `/usr/local/bin/boss help`。助手无需重启以刷新 PATH。
+
 | 命令 | 前提与结果 |
 | --- | --- |
 | `boss snapshot` | 在当前位置读取 URL 和可访问性树。 |
@@ -14,17 +16,18 @@ Windows 安装后、macOS 首次启动并授权安装命令后，重新打开终
 | `boss press <key>` | 向当前焦点发送按键。 |
 | `boss scroll <pixels>` | 在窗口中心垂直滚动，负数向上。 |
 
+客户端 0.7.1 和扩展 2.0.2 配合在普通 HTTP/HTTPS 页面显示操作指针。点击、拖拽和滚动等待指针到达，点击或拖拽目标发生变化时停止。手动鼠标不触发动效。
+
 引用取自操作树中的方括号。文档或节点发生变化后重新读取树。操作不会隐式跳转至业务页。动态加载完成后可再次执行 `snapshot`。
 
 ## 官网导航
 
-页眉提供首页、Skill、博客和 GitHub 入口。首页使用指南位于 `/#start`，常见问题位于 `/#faq`。博客的旧版提示链接到 `/#start`。
+页眉提供首页、Skill、博客、反馈和 GitHub 入口。「反馈」菜单可在当前标签页打开 [GitHub 新建 Issue 页面](https://github.com/joohw/boss-cli/issues/new)，或向 [sungizhow@gmail.com](mailto:sungizhow@gmail.com) 发送邮件。首页使用指南位于 `/#start`，常见问题位于 `/#faq`。博客的旧版提示链接到 `/#start`。
 
 ## 常用网址
 
 | 网址 | 用途 |
 | --- | --- |
-| https://www.zhipin.com/ | Skill 页「立刻开始使用」在当前标签页打开 BOSS 直聘首页 |
 | https://www.zhipin.com/web/user/?ka=header-login | 人工登录，打开后交还给用户 |
 | https://www.zhipin.com/web/chat/index | 沟通列表和会话 |
 | https://www.zhipin.com/web/chat/recommend | 推荐候选人 |

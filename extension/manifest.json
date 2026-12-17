@@ -3,10 +3,10 @@
   "key": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEArBbdjoK7ERqCEfInUDR+HOC8PFaN36Iv6t/Wx+/S31OAsAt/N9+CPEyDqz/GPb/fpCSZXukKtl/YQV5X1owuDWBxreJAF9YAG0lARIUggLppiAhLHdDpb9BNeCm7PgSPdCsKCf+VRZWNlYlqkm8AL8hWAoVonJ+4mKASZ34SaYLEHUh1zoiB5th+XppNSRHde7A+5r6eksVG6ByQrOceEhHgATbYloMLxMGtugXkOWW3rPCoK+QbvYxmGy/SL9spofrFjhLzhtbVx5zBKmRguf+fp9HCMORkvfqKNLDkjd3nyTBx6A+72Z7DTxgx2cYK+We4rbhwZYm2mNZMhgZdUm71meTE1UDM0WPiuhYlp6XSiNJeJcnenIBvfmtYcaAMORFBGub+x60Te1XnXPNSJ/lmTUenma+lMNz5gwyK5l9xwKsdnuFzO9ewgucu25aVfxpqIV2HpSOlGWNvu15pQ85VC+sfJ0O8/xdnNrh/wKDLM7iQGpS4/UVVoqNFBVS7AgMBAAE=",
   "chrome_url_overrides": { "newtab": "newtab.html" },
   "name": "BOSS 页面守卫",
-  "version": "0.2.1",
+  "version": "2.0.2",
   "description": "打开 BOSS 直聘页面时自动启动守卫。",
   "minimum_chrome_version": "118",
-  "permissions": ["debugger", "webNavigation"],
+  "permissions": ["debugger", "webNavigation", "storage"],
   "host_permissions": ["https://www.zhipin.com/*"],
   "content_scripts": [{
     "matches": ["https://www.zhipin.com/*"],
@@ -22,6 +22,11 @@
     "all_frames": true,
     "match_about_blank": true,
     "match_origin_as_fallback": true
+  }, {
+    "matches": ["http://*/*", "https://*/*"],
+    "js": ["pointer.js"],
+    "run_at": "document_end",
+    "world": "ISOLATED"
   }],
   "background": {
     "service_worker": "background.js",

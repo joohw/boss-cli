@@ -155,10 +155,14 @@ test('page guard reaches about:blank, srcdoc and blob frames', {
   );
   assert.notEqual(adaptedGuard, pageGuard, 'page-guard origin check moved');
   await mkdir(extension);
+  const pointer = extensionManifest.content_scripts.find(script => script.js.includes('pointer.js'));
+  assert.equal(pointer.world, 'ISOLATED');
+  await writeFile(join(extension, 'pointer.js'), await readFile(join(root, 'extension', 'pointer.js')));
   await writeFile(join(extension, 'page-guard.js'), adaptedGuard);
   await writeFile(join(extension, 'manifest.json'), JSON.stringify({
     manifest_version: 3,
     name: 'Boss guard test',
+    permissions: ['storage'],
     version: '0.0.0',
     content_scripts: [{
       matches: ['http://127.0.0.1/*'],
@@ -168,7 +172,7 @@ test('page guard reaches about:blank, srcdoc and blob frames', {
       all_frames: guardConfig.all_frames,
       match_about_blank: guardConfig.match_about_blank,
       match_origin_as_fallback: guardConfig.match_origin_as_fallback,
-    }],
+    }, pointer],
   }));
 
   const html = `<!doctype html><meta charset="utf-8"><title>PROBE</title>
@@ -280,6 +284,34 @@ document.addEventListener('DOMContentLoaded', () => {
     for (const name of ['top', 'srcdoc', 'blob', 'blank', 'srcdocLate', 'blobLate']) {
       assert.equal(probe[name]?.webdriver, false, name + ' was not guarded');
     }
+    await t.test('ordinary mouse input never creates an AI pointer', async () => {
+      const evaluate = async expression => {
+        const {result, exceptionDetails} = await send('Runtime.evaluate', {expression, returnByValue:true});
+        assert.equal(exceptionDetails, undefined);
+        return result.value;
+      };
+      await evaluate(`document.body.replaceChildren(document.createElement('button'));
+        document.body.style.height = '3000px';
+        const button = document.querySelector('button');
+        button.style.cssText = 'width:300px;height:120px';
+        button.onclick = () => button.textContent = 'clicked';`);
+      const visible = '!!document.querySelector("html > div[inert][aria-hidden=true]")';
+      const mouse = (type, x, buttons) => send('Input.dispatchMouseEvent',
+        {type, x, y:50, button:'left', buttons, clickCount:1});
+      await mouse('mousePressed', 40, 1);
+      await mouse('mouseReleased', 40, 0);
+      assert.equal(await evaluate(visible), false);
+      assert.equal(await evaluate('button.textContent'), 'clicked');
+      await mouse('mousePressed', 40, 1);
+      await mouse('mouseMoved', 190, 1);
+      await mouse('mouseReleased', 190, 0);
+      assert.equal(await evaluate('document.elementFromPoint(190, 50) === button'), true);
+      assert.equal(await evaluate(visible), false);
+      await send('Input.dispatchMouseEvent', {type:'mouseWheel', x:80, y:50, deltaX:0, deltaY:160});
+      await delay(120);
+      assert.equal(await evaluate(visible), false);
+      assert.equal(await evaluate('scrollY > 0'), true);
+    });
   } finally {
     socket?.close();
   }
