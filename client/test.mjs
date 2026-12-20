@@ -66,10 +66,10 @@ const server = createServer((_, res) => {
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const url = 'http://127.0.0.1:' + server.address().port;
 
-async function launch(args) {
+async function launch(args, { port = 0, headless = true } = {}) {
   const processHandle = spawn(path.join(root, 'chrome-win64/chrome.exe'), [
-    '--headless=new', '--lang=zh-CN', '--no-first-run', '--no-default-browser-check', '--disable-infobars', '--disable-features=NtpFooter',
-    '--silent-debugger-extension-api', '--remote-debugging-port=0', '--user-data-dir=' + profile, ...args,
+    ...(headless ? ['--headless=new'] : []), '--lang=zh-CN', '--no-first-run', '--no-default-browser-check', '--disable-infobars', '--disable-features=NtpFooter',
+    '--silent-debugger-extension-api', '--remote-debugging-port=' + port, '--user-data-dir=' + profile, ...args,
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
   const timer = setTimeout(() => processHandle.kill(), 30000);
   const lines = createInterface({ input: processHandle.stderr });
@@ -110,6 +110,58 @@ async function launch(args) {
       await exit;
     },
   };
+}
+
+// Invoke the packaged launcher's entry after argument parsing, with the isolated test profile.
+// Windows PowerShell loads the same .NET Framework assembly as the installed shortcut.
+const relaunch = port => promisify(execFile)('powershell.exe', [
+  '-NoProfile', '-NonInteractive', '-Command', `
+    $ErrorActionPreference = 'Stop'
+    $type = [Reflection.Assembly]::LoadFile("$env:TEST_ROOT\\BossCLI.exe").GetType('BossCLI')
+    $method = $type.GetMethod('Launch', [Reflection.BindingFlags]'Static,NonPublic')
+    $method.Invoke($null, @($env:TEST_ROOT, $env:TEST_PROFILE, [int]$env:TEST_PORT))
+  `,
+], { env: { ...process.env, TEST_ROOT: root, TEST_PROFILE: profile, TEST_PORT: String(port) } });
+
+async function testRelaunch() {
+  const reserved = createServer();
+  await new Promise(resolve => reserved.listen(0, '127.0.0.1', resolve));
+  const port = reserved.address().port;
+  try {
+    await assert.rejects(relaunch(port), new RegExp('127\\.0\\.0\\.1:' + port));
+  } finally {
+    await new Promise(resolve => reserved.close(resolve));
+  }
+  const browser = await launch(['--boss-cli-client', 'about:blank'], { port, headless: false });
+  try {
+    const client = await inspectPage(browser.initialPage);
+    try {
+      const { windowId } = await client.send('Browser.getWindowForTarget');
+      await client.send('Target.createTarget', { url, background: true });
+      const tabIds = async () => (await browser.pages()).map(p => p.id).sort();
+      const before = await tabIds();
+      assert.equal(before.length, 2);
+      await client.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'minimized' } });
+      const state = async () => (await client.send('Browser.getWindowBounds', { windowId })).bounds.windowState;
+      await assert.rejects(relaunch(server.address().port), /BOSS_CLI_REMOTE_DEBUGGING_PORT/);
+      assert.equal(await state(), 'minimized');
+      await relaunch(port);
+      const deadline = Date.now() + 5000;
+      while (await state() === 'minimized') {
+        if (Date.now() > deadline) throw new Error('重复启动未恢复窗口');
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+      assert.deepEqual(await tabIds(), before);
+      assert.equal((await client.send('Browser.getWindowForTarget')).windowId, windowId);
+      assert.equal((await client.send('Target.getTargetInfo')).targetInfo.url, 'about:blank');
+      assert.equal((await client.send('Runtime.evaluate', { expression: 'document.visibilityState' })).result.value, 'visible');
+      console.log('重复启动恢复原窗口、保留当前标签页、拒绝端口冲突通过');
+    } finally {
+      client.disconnect();
+    }
+  } finally {
+    await browser.close();
+  }
 }
 
 try {
@@ -195,12 +247,14 @@ try {
   const ordinary = await launch(['about:blank']);
   try {
     await assert.rejects(runCli('snapshot'), /其他浏览器占用/);
+    await assert.rejects(relaunch(process.env.BOSS_CLI_REMOTE_DEBUGGING_PORT), /--boss-cli-client/);
     assert.equal((await ordinary.pages()).length, 1);
   } finally {
     await ordinary.close();
   }
   await assert.rejects(runCli('snapshot'), /无法连接 Boss CLI/);
   console.log('普通浏览器和未启动场景均拒绝连接');
+  await testRelaunch();
 } finally {
   server.close();
   await rm(profile, { recursive: true, force: true });

@@ -4,6 +4,8 @@ Windows x64 客户端的构建命令是 `pnpm run build:client`。启动器使�
 
 macOS 通过 `pnpm run build:mac` 打包。首次从「应用程序」启动时，系统请求管理员授权，将 `/usr/local/bin/boss` 链接到 `/Applications/Boss CLI.app/Contents/Resources/boss`。同一链接可重复使用，其他同名文件或链接会阻止安装。入口用应用内的 `Contents/MacOS/boss` 执行 CLI，保留参数、标准流和退出码。用户配置目录沿用旧版位置。卸载时先用 `readlink /usr/local/bin/boss` 核对目标，只移除指向该应用的链接。
 
+Windows 重复启动时，启动器通过专用配置目录定位 Chromium 的单实例消息窗口，核对进程路径、`--boss-cli-client` 标记和调试端口后激活原窗口。已最小化的窗口会恢复，当前标签页保持不变。连续启动会等待首次启动显示主窗口。配置目录被其他程序占用、端口不匹配或启动端口不可用时，启动器会报错并退出。
+
 CLI 读取 127.0.0.1 上的 /json/version，只接受同端口的本机浏览器 WebSocket。建立 CDP 会话后用 SystemInfo.getInfo 校验 --boss-cli-client，校验失败立即断开。这个标记用于防止误连，不提供身份认证。端口默认为 53470，客户端和 CLI 需使用相同的 BOSS_CLI_REMOTE_DEBUGGING_PORT。
 
 CLI 通过 Go 的 net/http 和 gorilla/websocket 直接调用 CDP，使用 Target.attachToTarget 连接当前标签页。多个标签时通过 document.visibilityState 识别唯一可见页面，目标不明确时报错。Page.navigate 直接复用该页面。Accessibility.getFullAXTree 提供主文档的操作树，引用由文档 loaderId、DOM 节点标识、角色和名称生成，跨进程重新校验。CLI 断开时保留客户端，不保存页面内容。登录和验证由用户在客户端内完成。
