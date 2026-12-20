@@ -7,3 +7,6 @@
 
 /opengraph-image
   Content-Type: image/png
+
+/skills/boss-cli/SKILL.md
+  Content-Type: text/markdown; charset=utf-8

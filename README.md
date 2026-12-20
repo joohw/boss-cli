@@ -2,11 +2,11 @@
 
 > **本项目仅供学习交流。**
 
-适用于 Windows x64 和 macOS（Apple 芯片及 Intel）的独立客户端，内置 Chrome for Testing、页面守卫和供 Codex 调用的操作树工具。只通过本机 CDP 控制已启动的客户端。启动页和新标签页均打开 [Skill 页面](https://boss-cli.com/skill)，提供「复制 Skill」，操作和登录都在当前标签页进行。
+适用于 Windows x64 和 macOS（Apple 芯片及 Intel）的独立客户端，内置 Chrome for Testing、页面守卫和供 Codex 调用的操作树工具。只通过本机 CDP 控制已启动的客户端。启动页和新标签页均打开 [Skill 页面](https://boss-cli.com/skill)，提供「复制安装指令」，操作和登录都在当前标签页进行。
 
 ## 使用
 
-从[官网](https://boss-cli.com/#download)下载对应安装包，启动客户端后点击「复制 Skill」并交给 Codex。
+从[官网](https://boss-cli.com/#download)下载对应安装包，启动客户端后点击「复制安装指令」并发给能执行本机命令的 AI 助手。
 
 - Windows x64 运行 EXE 即可安装客户端和 `boss` 命令，无需另装 Node.js 或 npm。安装后重新打开终端或 AI 助手。若曾安装旧版全局命令，用 `Get-Command boss -All` 检查首项是否为安装目录下的 `bin\boss.exe`。
 - macOS 打开 DMG，将 Boss CLI 拖至「应用程序」，从那里启动并授权安装 `boss` 命令。无需另装 Node.js 或 npm。重新打开终端或 AI 助手，用 `command -v boss` 确认入口为 `/usr/local/bin/boss`。

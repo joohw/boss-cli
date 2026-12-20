@@ -72,7 +72,7 @@ const roles = ['我要招聘', '我要找工作'] as const
 
 export default function Demo() {
   const [role, setRole] = useState<typeof roles[number]>('我要招聘')
-  return <section className="examples" aria-label="用法示例">
+  return <section id="examples" className="examples" aria-label="用法示例">
     <div className="role-switch" role="group" aria-label="选择使用场景">
       {roles.map(label => <button key={label} type="button" aria-pressed={role === label}
         onClick={() => setRole(label)}>{label}</button>)}

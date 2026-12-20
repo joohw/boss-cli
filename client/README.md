@@ -2,7 +2,7 @@
 
 Windows 和两种 Mac 安装包均只内置简体中文浏览器界面语言包。网页内容和输入法不受此限制。
 
-Windows x64 运行 EXE 安装。macOS 按芯片类型下载 DMG，将 Boss CLI 拖至「应用程序」，从那里启动并授权安装 `/usr/local/bin/boss`。两端均内置运行时，无需另装 Node.js 或 npm。重新打开终端或 AI 助手，执行 `boss help` 检查安装。启动客户端后打开 https://boss-cli.com/skill ，点击「复制 Skill」并粘贴给 AI 助手。
+Windows x64 运行 EXE 安装。macOS 按芯片类型下载 DMG，将 Boss CLI 拖至「应用程序」，从那里启动并授权安装 `/usr/local/bin/boss`。两端均内置运行时，无需另装 Node.js 或 npm。重新打开终端或 AI 助手，执行 `boss help` 检查安装。启动客户端后打开 https://boss-cli.com/skill ，点击「复制安装指令」并粘贴给 AI 助手。
 
 使用 `boss snapshot` 查看当前页面，使用 `boss open "https://www.zhipin.com/web/user/?ka=header-login"` 在同一窗口打开登录页，由用户扫码或验证。详见 `boss help`。
 

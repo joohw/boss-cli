@@ -22,6 +22,10 @@ Windows 安装后、macOS 首次启动并授权安装命令后，重新打开终
 
 ## 官网导航
 
+招聘与求职用法示例位于 [Skill 页的原文区域下方](https://boss-cli.com/skill#examples)，首页使用指南链接到该区域。
+
+在 https://boss-cli.com/skill 点击「复制安装指令」，将包含 [SKILL.md 原文地址](https://boss-cli.com/skills/boss-cli/SKILL.md) 的短指令交给 AI 助手。页面也可查看和下载原文。扩展 2.0.3 起仅在 https://boss-cli.com 的顶层文档设置布尔标识 `window.__BOSS_CLI__`。客户端内的「打开 BOSS 直聘」在当前标签页前往 https://www.zhipin.com/ 。
+
 页眉提供首页、Skill、博客、反馈和 GitHub 入口。「反馈」菜单可在当前标签页打开 [GitHub 新建 Issue 页面](https://github.com/joohw/boss-cli/issues/new)，或向 [sungizhow@gmail.com](mailto:sungizhow@gmail.com) 发送邮件。首页使用指南位于 `/#start`，常见问题位于 `/#faq`。博客的旧版提示链接到 `/#start`。
 
 ## 常用网址

@@ -61,6 +61,20 @@ test('request rules cover geek security assets and report endpoints', () => {
   ));
 });
 
+test('only the official landing page receives the client flag in its main world', async () => {
+  const scripts = extensionManifest.content_scripts.filter(script => script.js.includes('landing.js'));
+  assert.deepEqual(scripts, [{
+    matches: ['https://boss-cli.com/*'], js: ['landing.js'], run_at: 'document_start', world: 'MAIN',
+  }]);
+  const { runInNewContext } = await import('node:vm');
+  const window = {};
+  runInNewContext(await readFile(join(root, 'extension/landing.js'), 'utf8'), { window });
+  assert.deepEqual(Reflect.ownKeys(window), ['__BOSS_CLI__']);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(window, '__BOSS_CLI__'), {
+    value: true, writable: false, enumerable: false, configurable: false,
+  });
+});
+
 test('content guard is configured for hidden sibling frames', () => {
   const guard = extensionManifest.content_scripts[0];
   assert.equal(guard.all_frames, true);
