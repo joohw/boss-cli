@@ -7,7 +7,6 @@ const steps = [
 export default function Features() {
   return <section id="start">
     <h2>第一次使用 boss-cli</h2>
-    <p>准备好能执行本机命令的 AI 助手。Windows 和 Mac 均已内置运行环境。<a href="#download">选择系统并下载 ↑</a></p>
     {steps.map(([title, body], i) => <article key={title}>
       <span>0{i+1}</span><h3>{title}</h3><p>{body}</p>
     </article>)}

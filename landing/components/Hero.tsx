@@ -26,10 +26,10 @@ export default function Hero() {
           return <path key={y} d={`M ${-x} ${y} Q 0 ${y + x*.32} ${x} ${y}`}/>
         })}
         <path d="M0 -136V136"/>
-        <path d="M-125 -55 C-256 -39 -180 37 0 37 S255 -39 125 -55" stroke="#99f6e4" strokeWidth="2"/>
+        <path className="orbit" pathLength="1" d="M-125 -55 C-256 -39 -180 37 0 37 S255 -39 125 -55" stroke="#99f6e4" strokeWidth="2"/>
         <circle cx="-167" cy="5" r="7" fill="#99f6e4"/>
       </g>
-      <path d="M264 190L371 241 326 253 355 300 332 314 303 265 273 300Z" stroke="#020617" strokeWidth="6" strokeLinejoin="round" fill="#f8fafc"/>
+      <path className="globe-pointer" d="M264 190L371 241 326 253 355 300 332 314 303 265 273 300Z" stroke="#020617" strokeWidth="6" strokeLinejoin="round" fill="#f8fafc"/>
     </svg>
   </section>
 }

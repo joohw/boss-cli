@@ -1,5 +1,6 @@
 import Navbar from '@/components/Navbar'
 import Hero from '@/components/Hero'
+import HomeMotion from '@/components/HomeMotion'
 import Features from '@/components/Features'
 import FAQ from '@/components/FAQ'
 import Footer from '@/components/Footer'
@@ -16,6 +17,7 @@ export default function Home() {
     }} />
     <Navbar />
     <main>
+        <HomeMotion />
       <Hero />
       <Features />
       <FAQ />

@@ -74,26 +74,29 @@
   .wordmark,.site-foot strong { font-size:18px; }
 }
 .github-link { display:grid; place-items:center; width:36px; height:40px; }
-.download { position:relative; width:max-content; margin-top:28px; scroll-margin-top:120px; }
-.download summary {
-  cursor:pointer; list-style:none; display:flex; gap:12px; align-items:center;
-  background:#2dd4bf; color:#042f2e; font-size:16px; font-weight:700;
-  padding:15px 25px; border-radius:9999px;
+.download { position:relative; display:flex; width:max-content; margin-top:28px; scroll-margin-top:120px; }
+.landing .download-main,.download summary {
+  cursor:pointer; list-style:none; display:flex; gap:10px; align-items:center;
+  background:#0f766e; color:#fff; font-size:17px; font-weight:700;
+  height:56px; padding:0 22px; border-radius:999px;
 }
+.landing .download-main { border-radius:999px 0 0 999px; }
+.download-main + details summary { border-radius:0 999px 999px 0; padding:0 18px 0 15px; border-left:1px solid #ffffff50; }
 .download summary::-webkit-details-marker { display:none; }
-.download summary:hover,.download[open] summary { background:#5eead4; }
-.download[open] summary svg:last-child { transform:rotate(180deg); }
-.download > div {
+.download-main:hover,.download summary:hover,.download-options[open] summary { background:#115e59; }
+.download-options[open] summary svg:last-child { transform:rotate(180deg); }
+.download-options > div {
   position:absolute; top:calc(100% + 10px); left:0; z-index:5; padding:6px;
   width:min(260px,82vw); background:#0f172a; border:1px solid #334155;
   border-radius:17px; box-shadow:0 14px 36px #0007;
 }
-.landing .download a { display:flex; align-items:baseline; gap:10px; padding:13px; border-radius:11px; color:#f8fafc; }
-.download a:hover,.download a:focus-visible { background:#1e293b; }
-.download span { color:#cbd5e1; font-size:14px; }
+.landing .download-options a { display:flex; align-items:center; gap:10px; padding:13px; border-radius:11px; color:#f8fafc; }
+.download-options a:hover,.download-options a:focus-visible { background:#1e293b; }
+.download span { color:#cbd5e1; font-size:14px; margin-left:auto; }
 
 .role-switch {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   width: fit-content;
   margin: 0 auto 16px;
   padding: 4px;
@@ -101,18 +104,94 @@
   border: 1px solid #334155;
   background: #0f172a;
 }
+.role-switch::before {
+  content: "";
+  grid-area: 1 / 1;
+  border-radius: inherit;
+  background: #2dd4bf;
+  pointer-events: none;
+}
+.role-switch:has(button:last-child[aria-pressed=true])::before {
+  transform: translateX(100%);
+}
 .role-switch button {
+  position: relative;
+  grid-row: 1;
   cursor: pointer;
   min-width: 7.5em;
   padding: 9px 12px;
   border-radius: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   color: #94a3b8;
 }
+.role-switch button:first-child { grid-column: 1; }
+.role-switch button:last-child { grid-column: 2; }
 .role-switch button:hover { color: #f8fafc; }
-.role-switch button[aria-pressed=true] {
-  background: #2dd4bf;
-  color: #020617;
-  font-weight: 700;
+.role-switch button[aria-pressed=true] { color: #020617; }
+.role-switch button:focus-visible { outline: 2px solid #99f6e4; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .role-switch::before { transition: transform 260ms cubic-bezier(.22,.8,.25,1); }
+  .role-switch button { transition: color 160ms ease, transform 120ms ease; }
+  .role-switch button:active { transform: scale(.96); }
+}
+
+@keyframes home-enter {
+  from { opacity: 0; transform: translateY(var(--rise, 18px)); }
+}
+@keyframes orbit-draw {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes pointer-enter {
+  from { opacity: 0; transform: translate(32px, 24px); }
+  72% { opacity: 1; transform: translate(-3px, -2px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing { --ease-out: cubic-bezier(.22, 1, .36, 1); }
+  .intro-copy > *, .globe {
+    animation: home-enter 720ms var(--ease-out) backwards;
+  }
+  .intro-copy .release { display: inline-block; }
+  .intro-copy h1 { animation-delay: 75ms; }
+  .intro-copy p, .globe { animation-delay: 150ms; }
+  .intro-copy .download { animation-delay: 225ms; }
+  .orbit {
+    stroke-dasharray: 1;
+    animation: orbit-draw 950ms var(--ease-out) 320ms backwards;
+  }
+  .globe-pointer { animation: pointer-enter 640ms var(--ease-out) 480ms backwards; }
+  .home-reveal { animation: home-enter 550ms var(--ease-out) var(--reveal-delay) backwards; }
+
+  .landing :is(a, summary, .choices button, .prompt-line button, .prompt-line) {
+    transition: color 160ms ease, background-color 180ms ease, box-shadow 200ms ease, transform 150ms ease;
+  }
+  .landing :is(.download-options, .site-nav details)[open] > div {
+    --rise: -6px;
+    animation: home-enter 200ms var(--ease-out);
+  }
+  .landing summary :is(svg:last-child, span) {
+    transition: rotate 240ms var(--ease-out), transform 240ms var(--ease-out);
+  }
+  .landing :is(.download-main, .download summary, .prompt-line button):active {
+    transform: translateY(1px);
+  }
+  .prompt-line:hover { background-color: #142137; }
+  .prompt-line p {
+    --rise: 5px;
+    animation: home-enter 260ms var(--ease-out) backwards;
+  }
+  .prompt-line:nth-child(2) p { animation-delay: 35ms; }
+  .prompt-line:nth-child(3) p { animation-delay: 70ms; }
+
+  #faq details::details-content {
+    interpolate-size: allow-keywords;
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: height 280ms var(--ease-out), opacity 180ms ease, content-visibility 280ms allow-discrete;
+  }
+  #faq details[open]::details-content { height: auto; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.landing) { scroll-behavior: auto; }
 }
