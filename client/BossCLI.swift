@@ -38,7 +38,7 @@ func installCommand() throws {
 
 func launch() throws {
     let resources = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources")
-    let cli = resources.appendingPathComponent("cli/index.js")
+    let cli = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/boss")
     let chrome = resources.appendingPathComponent("Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing")
     let files = FileManager.default
     let data = files.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/BossCLI")
@@ -49,9 +49,8 @@ func launch() throws {
     }
     func updater(_ mode: String) -> Process {
         let task = Process()
-        task.executableURL = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/node")
-        task.arguments = [resources.appendingPathComponent("update.mjs").path, mode,
-                          data.appendingPathComponent("extensions/v1").path]
+        task.executableURL = cli
+        task.arguments = ["--extension-\(mode)", data.appendingPathComponent("extensions/v1").path]
         return task
     }
     let resolve = updater("resolve")

@@ -7,4 +7,4 @@ if [ -L "$entry" ]; then
   entry=$(/usr/bin/readlink "$entry")
 fi
 resources=${entry%/*}
-exec "$resources/../MacOS/node" "$resources/cli/index.js" "$@"
+exec "$resources/../MacOS/boss" "$@"

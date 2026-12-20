@@ -1,6 +1,6 @@
 {
   "name": "@joohw/boss-cli",
-  "version": "0.7.3",
+  "version": "0.8.0",
   "description": "Boss CLI 的本地 CDP 控制工具，向 Codex 提供可访问性树与节点操作",
   "keywords": [
     "boss-cli",
@@ -18,18 +18,13 @@
   },
   "type": "module",
   "scripts": {
-    "build": "tsc",
-    "dev": "pnpm run build && node dist/cli/index.js",
+    "build": "go build -trimpath -ldflags=\"-s -w\" -o dist/ ./cmd/boss",
+    "dev": "go run ./cmd/boss",
     "deploy": "pnpm --dir landing run deploy",
     "build:client": "pnpm run build && pwsh -NoProfile -File client/build.ps1",
-    "test:client": "pnpm run build && node client/test.mjs",
+    "test:client": "go test ./cmd/boss && node client/test.mjs",
     "test:extension": "node --test client/extension.test.mjs",
     "build:mac": "pnpm run build && bash client/build-mac.sh"
-  },
-  "devDependencies": {
-    "@types/node": "^24.10.0",
-    "typescript": "^5.3.3",
-    "devtools-protocol": "0.0.1581282"
   },
   "author": "Joo <1546635571@qq.com>",
   "license": "GPL-3.0",

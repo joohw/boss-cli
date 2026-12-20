@@ -18,7 +18,7 @@ boss open "https://www.zhipin.com/web/user/?ka=header-login"
 
 扫码或验证由用户完成。操作树显示 URL、角色、名称、状态及节点引用。用实际引用替换下表中的 ref，省略方括号。
 
-客户端 0.7.3 内置扩展 2.0.2。普通 HTTP/HTTPS 网页上，CLI 点击、拖拽和滚动前会先将操作指针移动到目标。手动鼠标不触发动效。扩展在本机保留最后的视口坐标。旧客户端需更新安装包才能使用动效。
+客户端 0.8.0 内置扩展 2.0.3。普通 HTTP/HTTPS 网页上，CLI 点击、拖拽和滚动前会先将操作指针移动到目标。手动鼠标不触发动效。扩展在本机保留最后的视口坐标。旧客户端需更新安装包才能使用动效。
 
 | 参数 | 操作 |
 | --- | --- |
@@ -34,7 +34,7 @@ boss open "https://www.zhipin.com/web/user/?ka=header-login"
 
 ## 从源码构建
 
-开发环境使用 Node.js 22.15+ 和 pnpm 11.25.0。Windows x64 还需 PowerShell 7、.NET Framework 4.x、curl.exe、tar.exe 和可从 PATH 调用的 NSIS 3（makensis.exe）。
+CLI 和扩展更新器由 Go 1.25+ 编译为单个原生程序，客户端无需 Node.js。开发环境使用 Go、Node.js 22.15+ 和 pnpm 11.25.0，Node.js 用于测试、扩展签名与构建工具。Windows x64 还需 PowerShell 7、.NET Framework 4.x、curl.exe、tar.exe 和可从 PATH 调用的 NSIS 3（makensis.exe）。
 
 ```powershell
 pnpm install --frozen-lockfile
@@ -43,7 +43,7 @@ pnpm run test:client
 pnpm run test:extension
 ```
 
-输出为 `.client-build/BossCLI-win-x64.exe`。`test:extension` 验证扩展的安全资产拦截、提前连接调试器和隐藏帧覆盖，需先完成 `build:client`。开发时运行 `pnpm run dev -- snapshot`。本地 CDP 默认仅监听 127.0.0.1:53470，未启用身份验证，不要转发端口。客户端隐藏扩展调试横幅，守卫仍会运行。
+输出为 `.client-build/BossCLI-win-x64.exe`。`test:extension` 验证扩展的安全资产拦截、提前连接调试器和隐藏帧覆盖，需先完成 `build:client`。开发时运行 `pnpm run dev snapshot`。本地 CDP 默认仅监听 127.0.0.1:53470，未启用身份验证，不要转发端口。客户端隐藏扩展调试横幅，守卫仍会运行。
 
 macOS 在安装 Xcode 命令行工具后执行 `pnpm install --frozen-lockfile` 和 `pnpm run build:mac`，生成与本机架构匹配的 DMG。
 

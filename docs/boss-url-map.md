@@ -2,7 +2,7 @@
 
 Boss CLI 在普通浏览器窗口打开 https://boss-cli.com/skill ，新标签页通过扩展的 `extension/newtab.html` 跳转到同一地址，保留原生标签栏和地址栏。CLI 复用当前标签页，不创建、关闭或切换标签。多个标签时要求只有一个页面可见。
 
-Windows 安装后、macOS 首次启动并授权安装命令后，重新打开终端执行 `boss help`。两个平台均使用内置运行环境，详见[会话设计](client-session.md)。
+Windows 安装后、macOS 首次启动并授权安装命令后，重新打开终端执行 `boss help`。两个平台均使用原生 boss 程序，无需 Node.js，详见[会话设计](client-session.md)。
 
 官网 Skill 始终按完整路径调用命令。Windows PowerShell 使用 `& "$env:LOCALAPPDATA\Programs\BossCLI\bin\boss.exe" help`，macOS 使用 `/usr/local/bin/boss help`。助手无需重启以刷新 PATH。
 
@@ -16,7 +16,7 @@ Windows 安装后、macOS 首次启动并授权安装命令后，重新打开终
 | `boss press <key>` | 向当前焦点发送按键。 |
 | `boss scroll <pixels>` | 在窗口中心垂直滚动，负数向上。 |
 
-客户端 0.7.3 和扩展 2.0.2 配合在普通 HTTP/HTTPS 页面显示操作指针。点击、拖拽和滚动等待指针到达，点击或拖拽目标发生变化时停止。手动鼠标不触发动效。
+客户端 0.8.0 和扩展 2.0.3 配合在普通 HTTP/HTTPS 页面显示操作指针。点击、拖拽和滚动等待指针到达，点击或拖拽目标发生变化时停止。手动鼠标不触发动效。
 
 引用取自操作树中的方括号。文档或节点发生变化后重新读取树。操作不会隐式跳转至业务页。动态加载完成后可再次执行 `snapshot`。
 

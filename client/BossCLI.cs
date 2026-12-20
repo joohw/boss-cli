@@ -10,8 +10,8 @@ internal static class BossCLI
     static Process Updater(string root, string mode)
     {
         string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BossCLI", "extensions", "v1");
-        var start = new ProcessStartInfo(Path.Combine(root, "cli", "node.exe"),
-            "\"" + Path.Combine(root, "update.mjs") + "\" " + mode + " \"" + data + "\"");
+        var start = new ProcessStartInfo(Path.Combine(root, "bin", "boss.exe"),
+            "--extension-" + mode + " \"" + data + "\"");
         start.UseShellExecute = false;
         start.CreateNoWindow = true;
         if (mode == "resolve")

@@ -8,24 +8,34 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { once } from 'node:events';
 import { createInterface } from 'node:readline';
-import { connectBrowser } from '../dist/browser/cdp_browser.js';
-import { readTree } from '../dist/browser/tree.js';
 
-// Verify the observed salary glyphs without sending requests to a live job site.
-const encoded = '\ue032\ue038-\ue033\ue036K·\ue032\ue034薪';
-async function salaryFixture(url, value) {
-  const root = { nodeId: '1', role: { value: 'RootWebArea' }, childIds: ['2'] };
-  const salary = { nodeId: '2', role: { value: 'StaticText' }, name: { value }, backendDOMNodeId: 42 };
-  const responses = {
-    'Page.getFrameTree': { frameTree: { frame: { url, loaderId: 'test' } } },
-    'Accessibility.getFullAXTree': { nodes: [root, salary] },
+// Test instrumentation connects only to the isolated page just created by launch().
+async function inspectPage(page) {
+  const socket = new WebSocket(page.webSocketDebuggerUrl);
+  await once(socket, 'open');
+  let id = 0;
+  const pending = new Map();
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    const callback = pending.get(message.id);
+    if (!callback) return;
+    pending.delete(message.id);
+    if (message.error) callback.reject(new Error(message.error.message));
+    else callback.resolve(message.result);
   };
-  return (await readTree({ send: async method => responses[method] })).text;
+  socket.onclose = () => {
+    for (const callback of pending.values()) callback.reject(new Error('Test page closed'));
+  };
+  return {
+    send(method, params) {
+      return new Promise((resolve, reject) => {
+        pending.set(++id, { resolve, reject });
+        socket.send(JSON.stringify({ id, method, params }));
+      });
+    },
+    disconnect() { socket.close(); },
+  };
 }
-assert.match(await salaryFixture('https://www.zhipin.com/web/geek/jobs', encoded), /17-25K·13薪/);
-assert.match(await salaryFixture('https://www.zhipin.com/', '\ue031\ue03a元/天'), /09元\/天/);
-assert.ok((await salaryFixture('https://example.org/', encoded)).includes(encoded));
-assert.ok((await salaryFixture('https://www.zhipin.com/', '\ue031图标')).includes('\ue031图标'));
 
 const root = path.resolve('.client-build/BossCLI');
 const locales = await readdir(path.join(root, 'chrome-win64/locales'));
@@ -93,7 +103,7 @@ async function launch(args) {
       const exit = once(processHandle, 'exit');
       if (args.includes('about:blank')) processHandle.kill();
       else {
-        const client = await connectBrowser();
+        const client = await inspectPage(initialPages[0]);
         await client.send('Browser.close');
         client.disconnect();
       }
@@ -106,15 +116,17 @@ try {
   const bundled = path.join(root, 'extension');
   const moved = path.join(profile, 'updated-extension');
   await cp(bundled, moved, {recursive:true});
-  const resolved = await promisify(execFile)(path.join(root, 'cli/node.exe'),
-    [path.join(root, 'update.mjs'), 'resolve', path.join(profile, '测试 updates')]);
-  assert.equal(resolved.stdout, bundled);
+  const installed = await readdir(root);
+  for (const name of ['cli', 'browser', 'update.mjs', 'package.json']) {
+    assert.ok(!installed.includes(name), 'Unexpected legacy runtime file ' + name);
+  }
+  assert.equal(await runCli('--extension-resolve', path.join(profile, '测试 updates')), bundled);
   for (const run of ['首次启动', '复用配置']) {
     const browser = await launch(['--boss-cli-client', home, '--host-resolver-rules=MAP boss-cli.com ~NOTFOUND',
       '--load-extension=' + (run === '首次启动' ? bundled : moved)]);
     try {
       const page = browser.initialPage;
-      const client = await connectBrowser();
+      const client = await inspectPage(browser.initialPage);
       const evaluate = async expression => {
         const { result, exceptionDetails } = await client.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
         assert.equal(exceptionDetails, undefined);
@@ -182,12 +194,12 @@ try {
   }
   const ordinary = await launch(['about:blank']);
   try {
-    await assert.rejects(connectBrowser(), /其他浏览器占用/);
+    await assert.rejects(runCli('snapshot'), /其他浏览器占用/);
     assert.equal((await ordinary.pages()).length, 1);
   } finally {
     await ordinary.close();
   }
-  await assert.rejects(connectBrowser(), /无法连接 Boss CLI/);
+  await assert.rejects(runCli('snapshot'), /无法连接 Boss CLI/);
   console.log('普通浏览器和未启动场景均拒绝连接');
 } finally {
   server.close();

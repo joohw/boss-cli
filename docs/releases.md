@@ -25,12 +25,12 @@ git push origin extension-v0.2.1
 
 ## 运行与诊断
 
-启动器使用随包的 Node 在本地选择内置版本与已下载版本中较高的版本。下载版本在每次启动前重新验签，失败直接报告并停止。Chrome 启动后独立进程检查版本，验签后在同一文件系统内将暂存目录重命名为版本目录。当前窗口继续使用原目录。关闭客户端再打开，新目录才生效。不会改动浏览器配置或登录数据。
+启动器调用包内原生 boss 程序 在本地选择内置版本与已下载版本中较高的版本。下载版本在每次启动前重新验签，失败直接报告并停止。Chrome 启动后独立进程检查版本，验签后在同一文件系统内将暂存目录重命名为版本目录。当前窗口继续使用原目录。关闭客户端再打开，新目录才生效。不会改动浏览器配置或登录数据。
 
 - Windows 更新目录为 `%LOCALAPPDATA%\BossCLI\extensions\v1`。
 - macOS 更新目录为 `~/Library/Application Support/BossCLI/extensions/v1`。
 - 下载或验签失败查看更新目录中的 `update.log`。首次迁移到固定公钥时扩展 ID 可能改变，后续版本共用 ID。
-- 本地执行 `node --test client/update.test.mjs`。Windows 先运行 `pnpm run build:client`，再运行 `pnpm run test:client`。macOS 使用 `pnpm run build:mac` 验证应用签名、更新器和 DMG。
+- 本地执行 `go test ./cmd/boss` 和 `node --test client/update.test.mjs`。Windows 先运行 `pnpm run build:client`，再运行 `pnpm run test:client`。macOS 使用 `pnpm run build:mac` 验证应用签名、更新器和 DMG。
 
 ## macOS 正式签名
 
@@ -40,4 +40,4 @@ git push origin extension-v0.2.1
 - `APPLE_TEAM_ID` 为证书所属开发团队 ID。
 - `APPLE_API_KEY_CONTENT` 为 App Store Connect 团队 API 密钥 .p8 的原始多行 PEM 文本，`APPLE_API_KEY_ID` 和 `APPLE_API_ISSUER` 分别为 Key ID 和 Issuer ID。
 
-构建过程使用临时钥匙串，验证内置浏览器签名，为 Node 和启动器启用 Hardened Runtime，对 DMG 签名并提交 Apple 公证。只有公证通过、票据装订和验证成功才输出正式 DMG。请勿将证书、密码或私钥提交到仓库。
+构建过程使用临时钥匙串，验证内置浏览器签名，为原生 boss 程序和启动器启用 Hardened Runtime，对 DMG 签名并提交 Apple 公证。只有公证通过、票据装订和验证成功才输出正式 DMG。请勿将证书、密码或私钥提交到仓库。

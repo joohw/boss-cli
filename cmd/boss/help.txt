@@ -1,0 +1,11 @@
+Boss CLI · 本地 CDP 控制
+  boss snapshot            读取当前窗口的操作树
+  boss open <https-url>    在原窗口打开网址（支持 HTTP 和 HTTPS）
+  boss click <ref>         点击节点
+  boss drag <from> <to>    拖拽两个节点引用或两个视口坐标，如 "[100,80]" "[300,80]"
+  boss fill <ref> <text>   替换输入内容
+  boss press <key>         按键，如 Enter、Tab、Escape
+  boss scroll <pixels>     垂直滚动，向上用负数
+
+请先启动 Boss CLI 客户端。使用树中方括号内的引用，不含括号。
+点击、拖拽和滚动会在普通网页上显示操作指针，手动鼠标不触发动效。

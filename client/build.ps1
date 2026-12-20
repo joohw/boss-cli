@@ -25,21 +25,16 @@ Get-ChildItem -LiteralPath $locales -File -Filter '*.pak' |
     Where-Object { $_.Name -notmatch '^zh-CN(_(FEMININE|MASCULINE|NEUTER))?\.pak$' } |
     Remove-Item -Force
 Copy-Item extension $out -Recurse
-Copy-Item LICENSE,client/update.mjs,client/README.md $out
-New-Item -ItemType Directory "$out\bin","$out\cli","$out\browser" | Out-Null
-$node = node -p "process.execPath"
-if ((node -p "process.arch") -ne 'x64') { throw 'Windows requires x64 Node.js' }
-$nodeVersion = node -v
-Copy-Item $node "$out\cli\node.exe"
-curl.exe -fsSL "https://raw.githubusercontent.com/nodejs/node/$nodeVersion/LICENSE" -o "$out\cli\NODE-LICENSE.txt"
-if ($LASTEXITCODE) { throw "Node.js $nodeVersion license download failed" }
-Copy-Item dist/cli/index.js "$out\cli"
-Copy-Item dist/browser/cdp_browser.js,dist/browser/tree.js "$out\browser"
-Set-Content "$out\package.json" '{"type":"module"}' -Encoding utf8
+Copy-Item LICENSE,client/README.md $out
+New-Item -ItemType Directory "$out\bin" | Out-Null
+if ((go env GOOS) -ne 'windows' -or (go env GOARCH) -ne 'amd64') { throw 'Windows requires a windows/amd64 build' }
+Copy-Item dist/boss.exe "$out\bin"
+Copy-Item "$(go env GOROOT)\LICENSE" "$out\GO-LICENSE.txt"
+$websocket = go list -m -f '{{.Dir}}' github.com/gorilla/websocket
+if ($LASTEXITCODE) { throw 'Cannot locate WebSocket module' }
+Copy-Item "$websocket\LICENSE" "$out\WEBSOCKET-LICENSE.txt"
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /win32icon:client\BossCLI.ico "/out:$out\BossCLI.exe" client\BossCLI.cs client\UserPath.cs
 if ($LASTEXITCODE) { throw 'Launcher compilation failed' }
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:exe /win32icon:client\BossCLI.ico "/out:$out\bin\boss.exe" client\Command.cs
-if ($LASTEXITCODE) { throw 'Command compilation failed' }
 if ($StageOnly) { return }
 makensis.exe /V2 client\installer.nsi
 if ($LASTEXITCODE) { throw 'Windows installer build failed' }

@@ -49,7 +49,7 @@ sign_browser() {
   for helper in "$contents"/Helpers/*.app; do
     case "$helper" in
       *Renderer\).app|*GPU\).app)
-        codesign "${flags[@]}" --entitlements client/node-entitlements.plist "$helper" ;;
+        codesign "${flags[@]}" --entitlements client/chrome-jit-entitlements.plist "$helper" ;;
       *) codesign "${flags[@]}" "$helper" ;;
     esac
   done
