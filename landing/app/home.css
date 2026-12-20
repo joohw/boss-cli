@@ -74,6 +74,10 @@
   .wordmark,.site-foot strong { font-size:18px; }
 }
 .github-link { display:grid; place-items:center; width:36px; height:40px; }
+@media (max-width:380px) {
+  .site-foot div { gap: 8px; }
+  .site-foot .github-link { width: 28px; }
+}
 .download { position:relative; display:flex; width:max-content; margin-top:28px; scroll-margin-top:120px; }
 .landing .download-main,.download summary {
   cursor:pointer; list-style:none; display:flex; gap:10px; align-items:center;
