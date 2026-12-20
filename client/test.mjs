@@ -175,6 +175,7 @@ try {
   assert.equal(await runCli('--extension-resolve', path.join(profile, '测试 updates')), bundled);
   for (const run of ['首次启动', '复用配置']) {
     const browser = await launch(['--boss-cli-client', home, '--host-resolver-rules=MAP boss-cli.com ~NOTFOUND',
+      ...(run === '复用配置' ? ['--disable-gpu'] : []),
       '--load-extension=' + (run === '首次启动' ? bundled : moved)]);
     try {
       const page = browser.initialPage;

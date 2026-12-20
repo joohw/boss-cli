@@ -219,7 +219,23 @@ func (c *client) scroll(delta int) error {
 	if err = c.pointer(params{"phase": "scroll", "deltaY": delta}); err != nil {
 		return err
 	}
-	return c.mouse("mouseWheel", p, params{"deltaX": 0, "deltaY": delta})
+	if err := c.mouse("mouseWheel", p, params{"deltaX": 0, "deltaY": delta}); err != nil {
+		return err
+	}
+	// CDP acknowledges the wheel before Chromium commits the resulting scroll.
+	// Cross a paint boundary before reading the tree, even at the scroll limit.
+	var response struct{ ExceptionDetails *exception }
+	if err := c.call("Runtime.evaluate", params{
+		"uniqueContextId": c.pointerWorld,
+		"expression":      "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))",
+		"awaitPromise":    true,
+	}, &response); err != nil {
+		return err
+	}
+	if response.ExceptionDetails != nil {
+		return response.ExceptionDetails
+	}
+	return nil
 }
 
 func (c *client) press(key string) error {
