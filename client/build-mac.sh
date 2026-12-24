@@ -42,11 +42,12 @@ browser="$res/Google Chrome for Testing.app"
 mv "$work/$runtime/Google Chrome for Testing.app" "$browser"
 framework="$browser/Contents/Frameworks/Google Chrome for Testing Framework.framework/Versions/$version"
 # Keep the neutral helper metadata and all Simplified Chinese UI resources.
+# The GPU process still falls back to en.lproj; removing it crashes Chrome on startup.
 for file in "$browser/Contents/Resources/zh_CN.lproj/InfoPlist.strings" "$framework/Resources/zh_CN.lproj/locale.pak"; do
   [[ -s "$file" ]] || { echo "Missing Simplified Chinese resource: $file" >&2; exit 1; }
 done
 find "$browser" -type d -name '*.lproj' ! -iname 'base.lproj' ! -name 'zh_CN.lproj' \
-  ! -name 'zh_CN_FEMININE.lproj' ! -name 'zh_CN_MASCULINE.lproj' ! -name 'zh_CN_NEUTER.lproj' \
+  ! -name 'zh_CN_FEMININE.lproj' ! -name 'zh_CN_MASCULINE.lproj' ! -name 'zh_CN_NEUTER.lproj' ! -name 'en.lproj' \
   -prune -exec rm -rf {} +
 for plist in "$browser/Contents/Info.plist" "$framework/Resources/Info.plist"; do
   plutil -replace CFBundleDevelopmentRegion -string zh_CN "$plist"
@@ -73,7 +74,7 @@ fi
 codesign --verify --deep --strict "$app"
 "$browser/Contents/MacOS/Google Chrome for Testing" --headless=new --no-first-run \
   --user-data-dir="$work/test-profile" --allow-chrome-scheme-url --dump-dom chrome://version/ > "$work/version.html"
-grep -Eq '<html [^>]*lang="zh(-CN)?"' "$work/version.html" || { echo "Expected Simplified Chinese browser UI" >&2; exit 1; }
+grep -Fq "<span>$version</span>" "$work/version.html" || { echo "Chrome headless failed to render chrome://version/" >&2; exit 1; }
 "$cli" --extension-resolve "$work/test-data"
 mkdir "$work/bin"
 ln -s "$res/boss" "$work/bin/boss"

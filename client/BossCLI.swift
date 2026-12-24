@@ -87,11 +87,13 @@ func launch() throws {
     try installCommand()
     let process = Process()
     process.executableURL = chrome
+    // en.lproj stays as Chrome's GPU fallback, so pin the UI language explicitly.
     process.arguments = [
         "--no-first-run", "--no-default-browser-check", "--disable-infobars", "--disable-features=NtpFooter",
         "--silent-debugger-extension-api", "--disable-background-mode", "--boss-cli-client",
         "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=\(port)",
-        "--user-data-dir=\(profile.path)", "--load-extension=\(ext.path)", "https://boss-cli.com/skill"
+        "--user-data-dir=\(profile.path)", "--load-extension=\(ext.path)",
+        "-AppleLanguages", "(zh-Hans-CN)", "https://boss-cli.com/skill"
     ]
     try process.run()
     try updater("check").run()
