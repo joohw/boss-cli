@@ -6,6 +6,8 @@
 
 ## 使用
 
+Boss CLI 已停止通过 npm 分发，请使用官网提供的安装包。
+
 从[官网](https://boss-cli.com/#download)下载对应安装包，启动客户端后点击「复制安装指令」并发给能执行本机命令的 AI 助手。
 
 - Windows x64 运行 EXE 即可安装客户端和 `boss` 命令，无需另装 Node.js 或 npm。安装后重新打开终端或 AI 助手。若曾安装旧版全局命令，用 `Get-Command boss -All` 检查首项是否为安装目录下的 `bin\boss.exe`。
